@@ -1,0 +1,773 @@
+{
+  "contractVersion": 2,
+  "api": "",
+  "revision": "",
+  "uploadOrigins": [],
+  "variables": {
+    "approvalInstanceId": "",
+    "approvalStepId": "",
+    "cdeFileId": "",
+    "cdeFromState": "",
+    "cdeSharedState": "",
+    "chunkFile": "",
+    "chunkFileName": "",
+    "chunkFixture": "",
+    "chunkFixtureSha256": "",
+    "chunkVersion": "",
+    "cleanFixture": "",
+    "copiedFile": "",
+    "copiedFileName": "",
+    "createdShare": "",
+    "documentLinksField": "",
+    "exhaustedLinkToken": "",
+    "expectedPostPurgeBytes": "",
+    "expectedPresetSnapshot": "",
+    "expiredLinkToken": "",
+    "fileId": "",
+    "folderId": "",
+    "heldFileId": "",
+    "holdUntil": "",
+    "infectedFileId": "",
+    "invalidCdeFileId": "",
+    "newUploadName": "",
+    "officeFileId": "",
+    "otherFileId": "",
+    "passwordLinkToken": "",
+    "pinnedVersionId": "",
+    "presetId": "",
+    "presetSnapshotField": "",
+    "publicPassword": "",
+    "purgeWorkspaceId": "",
+    "quotaUsedField": "",
+    "recipientId": "",
+    "renamedFileName": "",
+    "revokedLinkToken": "",
+    "savedOfficeChecksum": "",
+    "savedOfficeMinimumVersion": "",
+    "scanErrorFileId": "",
+    "sharedFileId": "",
+    "targetFolderId": "",
+    "trashItemsField": "",
+    "uploadedFile": "",
+    "uploadedVersion": "",
+    "versionId": "",
+    "workflowInstanceId": "",
+    "workspaceId": "",
+    "wrongPublicPassword": ""
+  },
+  "scenarios": [
+    {
+      "id": "identity-account-states",
+      "group": "identity",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/auth/me",
+          "expectedStatuses": [
+            200
+          ]
+        },
+        {
+          "actor": "LOCKED",
+          "method": "GET",
+          "path": "/auth/me",
+          "expectedStatuses": [
+            403
+          ]
+        },
+        {
+          "actor": "REVOKED",
+          "method": "GET",
+          "path": "/auth/me",
+          "expectedStatuses": [
+            401
+          ]
+        },
+        {
+          "actor": "OUTSIDER",
+          "method": "GET",
+          "path": "/files/workspace/{{workspaceId}}/folder/{{folderId}}",
+          "expectedStatuses": [
+            403
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{otherFileId}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            403,
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive-upload-scan-checksum",
+      "group": "drive",
+      "steps": [
+        {
+          "action": "upload",
+          "actor": "MEMBER",
+          "fixture": "{{cleanFixture}}",
+          "workspaceId": "{{workspaceId}}",
+          "folderId": "{{folderId}}",
+          "fileName": "{{newUploadName}}",
+          "mimeType": "application/octet-stream",
+          "capture": {
+            "uploadedFile": "fileId",
+            "uploadedVersion": "versionId"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{uploadedFile}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "poll": {
+            "attempts": 60,
+            "intervalMs": 2000
+          },
+          "assertions": [
+            {
+              "field": "$",
+              "contains": {
+                "id": "{{uploadedVersion}}",
+                "availability": "available",
+                "storageState": "final"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive-infected-error-blocking",
+      "group": "drive",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{infectedFileId}}/download-url?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            403
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{scanErrorFileId}}/preview?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            403
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive-chunk-replay-resume-checksum",
+      "group": "drive",
+      "steps": [
+        {
+          "action": "chunkUpload",
+          "actor": "MEMBER",
+          "fixture": "{{chunkFixture}}",
+          "workspaceId": "{{workspaceId}}",
+          "folderId": "{{folderId}}",
+          "fileName": "{{chunkFileName}}",
+          "mimeType": "application/octet-stream",
+          "capture": {
+            "chunkFile": "fileId",
+            "chunkVersion": "versionId"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{chunkFile}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "poll": {
+            "attempts": 60,
+            "intervalMs": 2000
+          },
+          "assertions": [
+            {
+              "field": "$",
+              "contains": {
+                "id": "{{chunkVersion}}",
+                "checksum": "{{chunkFixtureSha256}}",
+                "availability": "available"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive-rename-move-copy-version",
+      "group": "drive",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "PATCH",
+          "path": "/files/{{fileId}}/rename?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "body": {
+            "name": "{{renamedFileName}}"
+          },
+          "assertions": [
+            {
+              "field": "name",
+              "equals": "{{renamedFileName}}"
+            }
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "PATCH",
+          "path": "/files/{{fileId}}/move?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "body": {
+            "targetFolderId": "{{targetFolderId}}"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/files/{{fileId}}/copy?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200,
+            201
+          ],
+          "body": {
+            "targetFolderId": "{{folderId}}",
+            "name": "{{copiedFileName}}"
+          },
+          "capture": {
+            "copiedFile": "id"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{fileId}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "$",
+              "contains": {
+                "id": "{{versionId}}"
+              }
+            }
+          ]
+        },
+        {
+          "actor": "ADMIN",
+          "method": "POST",
+          "path": "/files/{{fileId}}/versions/{{versionId}}/rollback?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200,
+            201
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive-delete-restore",
+      "group": "drive",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "DELETE",
+          "path": "/files/{{copiedFile}}?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/workspace/{{workspaceId}}/trash",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "{{trashItemsField}}",
+              "contains": {
+                "id": "{{copiedFile}}"
+              }
+            }
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/files/{{copiedFile}}/restore?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200,
+            201
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share-grant-revoke",
+      "group": "collaboration",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/shares",
+          "expectedStatuses": [
+            200,
+            201
+          ],
+          "body": {
+            "workspaceId": "{{workspaceId}}",
+            "resourceType": "file",
+            "resourceId": "{{sharedFileId}}",
+            "grantedToUserId": "{{recipientId}}",
+            "permission": "view"
+          },
+          "capture": {
+            "createdShare": "id"
+          }
+        },
+        {
+          "actor": "RECIPIENT",
+          "method": "GET",
+          "path": "/files/{{sharedFileId}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "DELETE",
+          "path": "/shares/{{createdShare}}?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ]
+        },
+        {
+          "actor": "RECIPIENT",
+          "method": "GET",
+          "path": "/files/{{sharedFileId}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            403
+          ]
+        }
+      ]
+    },
+    {
+      "id": "public-password-expiry-revoke-limit",
+      "group": "collaboration",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/public/{{passwordLinkToken}}",
+          "expectedStatuses": [
+            403
+          ],
+          "body": {
+            "password": "{{wrongPublicPassword}}"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/public/{{passwordLinkToken}}",
+          "expectedStatuses": [
+            200,
+            201
+          ],
+          "body": {
+            "password": "{{publicPassword}}"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/public/{{expiredLinkToken}}",
+          "expectedStatuses": [
+            403,
+            410
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/public/{{revokedLinkToken}}",
+          "expectedStatuses": [
+            403,
+            404,
+            410
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/public/{{exhaustedLinkToken}}/download",
+          "expectedStatuses": [
+            403,
+            429
+          ],
+          "body": {
+            "password": "{{publicPassword}}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "office-saved-version-scan",
+      "group": "office",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/files/{{officeFileId}}/versions?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "poll": {
+            "attempts": 60,
+            "intervalMs": 2000
+          },
+          "assertions": [
+            {
+              "field": "0.checksum",
+              "equals": "{{savedOfficeChecksum}}"
+            },
+            {
+              "field": "0.availability",
+              "equals": "available"
+            },
+            {
+              "field": "0.versionNumber",
+              "minimum": "{{savedOfficeMinimumVersion}}"
+            }
+          ]
+        },
+        {
+          "actor": "OUTSIDER",
+          "method": "GET",
+          "path": "/files/{{officeFileId}}/preview?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            403
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cde-transition-guard-sequence",
+      "group": "cde",
+      "steps": [
+        {
+          "actor": "READONLY",
+          "method": "POST",
+          "path": "/files/{{cdeFileId}}/lifecycle/transition",
+          "expectedStatuses": [
+            403
+          ],
+          "body": {
+            "fromState": "{{cdeFromState}}",
+            "toState": "{{cdeSharedState}}"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/files/{{invalidCdeFileId}}/lifecycle/transition",
+          "expectedStatuses": [
+            200,
+            201
+          ],
+          "body": {
+            "fromState": "{{cdeFromState}}",
+            "toState": "{{cdeSharedState}}"
+          },
+          "assertions": [
+            {
+              "field": "allowed",
+              "equals": false
+            },
+            {
+              "field": "violations",
+              "exists": true
+            }
+          ]
+        },
+        {
+          "statusCounts": {
+            "400": 1,
+            "2xx": 1
+          },
+          "parallel": [
+            [
+              {
+                "actor": "MEMBER",
+                "method": "POST",
+                "path": "/files/{{cdeFileId}}/lifecycle/transition",
+                "expectedStatuses": [
+                  200,
+                  201,
+                  400
+                ],
+                "body": {
+                  "fromState": "{{cdeFromState}}",
+                  "toState": "{{cdeSharedState}}"
+                },
+                "assertionsByStatus": {
+                  "200": [
+                    {
+                      "field": "allowed",
+                      "equals": true
+                    }
+                  ],
+                  "201": [
+                    {
+                      "field": "allowed",
+                      "equals": true
+                    }
+                  ],
+                  "400": [
+                    {
+                      "field": "errorCode",
+                      "equals": "FILE_STATE_CHANGED"
+                    }
+                  ]
+                }
+              }
+            ],
+            [
+              {
+                "actor": "SECOND_MEMBER",
+                "method": "POST",
+                "path": "/files/{{cdeFileId}}/lifecycle/transition",
+                "expectedStatuses": [
+                  200,
+                  201,
+                  400
+                ],
+                "body": {
+                  "fromState": "{{cdeFromState}}",
+                  "toState": "{{cdeSharedState}}"
+                },
+                "assertionsByStatus": {
+                  "200": [
+                    {
+                      "field": "allowed",
+                      "equals": true
+                    }
+                  ],
+                  "201": [
+                    {
+                      "field": "allowed",
+                      "equals": true
+                    }
+                  ],
+                  "400": [
+                    {
+                      "field": "errorCode",
+                      "equals": "FILE_STATE_CHANGED"
+                    }
+                  ]
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cde-approval-version-pinning",
+      "group": "cde",
+      "steps": [
+        {
+          "actor": "OUTSIDER",
+          "method": "POST",
+          "path": "/approvals/{{approvalInstanceId}}/steps/{{approvalStepId}}/decide",
+          "expectedStatuses": [
+            403
+          ],
+          "body": {
+            "decision": "APPROVED"
+          }
+        },
+        {
+          "actor": "APPROVER",
+          "method": "POST",
+          "path": "/approvals/{{approvalInstanceId}}/steps/{{approvalStepId}}/decide",
+          "expectedStatuses": [
+            200,
+            201
+          ],
+          "body": {
+            "decision": "APPROVED",
+            "comment": "Staging acceptance"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/workflow-instances/{{workflowInstanceId}}/document-links?workspaceId={{workspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "{{documentLinksField}}",
+              "contains": {
+                "fileVersionId": "{{pinnedVersionId}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preset-snapshot-and-privileges",
+      "group": "presets",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "POST",
+          "path": "/workspaces/{{workspaceId}}/preset-binding",
+          "expectedStatuses": [
+            403
+          ],
+          "body": {
+            "presetId": "{{presetId}}"
+          }
+        },
+        {
+          "actor": "ADMIN",
+          "method": "GET",
+          "path": "/workspaces/{{workspaceId}}/preset",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "{{presetSnapshotField}}",
+              "equals": "{{expectedPresetSnapshot}}"
+            }
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/admin/plugins/candidates",
+          "expectedStatuses": [
+            403
+          ]
+        }
+      ]
+    },
+    {
+      "id": "governance-hold-purge-quota-audit",
+      "group": "governance",
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "method": "PATCH",
+          "path": "/files/{{heldFileId}}/legal-hold?workspaceId={{purgeWorkspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "body": {
+            "until": "{{holdUntil}}",
+            "reason": "Staging hold acceptance"
+          }
+        },
+        {
+          "actor": "ADMIN",
+          "method": "GET",
+          "path": "/files/workspace/{{purgeWorkspaceId}}/trash/purge-preview?early=true",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "heldFileCount",
+              "minimum": 1
+            }
+          ]
+        },
+        {
+          "actor": "ADMIN",
+          "method": "POST",
+          "path": "/files/workspace/{{purgeWorkspaceId}}/trash/purge?early=true",
+          "expectedStatuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "actor": "ADMIN",
+          "method": "GET",
+          "path": "/workspaces/{{purgeWorkspaceId}}/storage",
+          "expectedStatuses": [
+            200
+          ],
+          "poll": {
+            "attempts": 60,
+            "intervalMs": 2000
+          },
+          "assertions": [
+            {
+              "field": "{{quotaUsedField}}",
+              "equals": "{{expectedPostPurgeBytes}}"
+            }
+          ]
+        },
+        {
+          "actor": "ADMIN",
+          "method": "GET",
+          "path": "/audit-logs/verify-chain?workspaceId={{purgeWorkspaceId}}",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "valid",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interface-real-health",
+      "group": "interface",
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "method": "GET",
+          "path": "/health/ready",
+          "expectedStatuses": [
+            200
+          ],
+          "assertions": [
+            {
+              "field": "status",
+              "equals": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

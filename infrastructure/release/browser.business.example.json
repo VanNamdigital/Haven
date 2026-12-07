@@ -1,0 +1,1151 @@
+{
+  "contractVersion": 2,
+  "variables": {
+    "accessDeniedSelector": "",
+    "acknowledgePresetSelector": "",
+    "approvalPath": "",
+    "approvePluginSelector": "",
+    "approvedCdePath": "",
+    "archiveTransitionSelector": "",
+    "archivedStateText": "",
+    "auditExportSha256": "",
+    "auditPath": "",
+    "chunkUploadInputSelector": "",
+    "cleanupDoneSelector": "",
+    "commentInputSelector": "",
+    "commentListSelector": "",
+    "commentSubmitSelector": "",
+    "confirmRestoreSelector": "",
+    "createDocumentSelector": "",
+    "createdDocumentNameSelector": "",
+    "downloadControlSelector": "",
+    "editControlSelector": "",
+    "excelDocumentSelector": "",
+    "excelEditorSelector": "",
+    "excelFrameSelector": "",
+    "excelPath": "",
+    "excelSaveSelector": "",
+    "expectedPresetText": "",
+    "expectedQuotaText": "",
+    "expiredPublicPath": "",
+    "exportAuditSelector": "",
+    "exportPresetSelector": "",
+    "filePath": "",
+    "firstEditExpected": "",
+    "firstEditKeys": "",
+    "fixtureSearchText": "",
+    "heldCountSelector": "",
+    "heldCountText": "",
+    "heldFilePath": "",
+    "holdBadgeSelector": "",
+    "infectedFilePath": "",
+    "invalidCdePath": "",
+    "largeFixture": "",
+    "largeFixtureSha256": "",
+    "lifecycleStateSelector": "",
+    "lockedOfficePath": "",
+    "memberSessionPath": "",
+    "mentionComment": "",
+    "mentionNotificationSelector": "",
+    "missingPluginPresetPath": "",
+    "namingGuardErrorSelector": "",
+    "newDocumentPath": "",
+    "officeEditSelector": "",
+    "officeLockConflictSelector": "",
+    "officeSavedSelector": "",
+    "operationsPath": "",
+    "pinnedVersionText": "",
+    "pluginAdminPath": "",
+    "pluginBuildCompletedSelector": "",
+    "pluginFixture": "",
+    "pluginPackageInputSelector": "",
+    "pluginReviewNote": "",
+    "pluginReviewNoteSelector": "",
+    "pluginRevisionSelector": "",
+    "pluginValidationSelector": "",
+    "powerpointDocumentSelector": "",
+    "powerpointEditorSelector": "",
+    "powerpointFrameSelector": "",
+    "powerpointPath": "",
+    "powerpointSaveSelector": "",
+    "presetPath": "",
+    "presetSnapshotSelector": "",
+    "publicDeniedSelector": "",
+    "publicDownloadSelector": "",
+    "publicExpiredSelector": "",
+    "publicFixtureSha256": "",
+    "publicLimitSelector": "",
+    "publicPassword": "",
+    "publicPasswordPath": "",
+    "publicPasswordSelector": "",
+    "publicRevokedSelector": "",
+    "publicUnlockSelector": "",
+    "publishedStateText": "",
+    "purgeCompletedSelector": "",
+    "purgeConfirmSelector": "",
+    "purgePreviewSelector": "",
+    "quarantineBadgeSelector": "",
+    "quotaBalanceSelector": "",
+    "requestPluginBuildSelector": "",
+    "restoreVersionSelector": "",
+    "restoredVersionSha256": "",
+    "retryCleanupSelector": "",
+    "revokePublicSelector": "",
+    "revokeSessionSelector": "",
+    "scanErrorBadgeSelector": "",
+    "scanErrorFilePath": "",
+    "searchLauncherSelector": "",
+    "secondEditExpected": "",
+    "secondEditKeys": "",
+    "selectPresetSelector": "",
+    "setHoldSelector": "",
+    "shareFilePath": "",
+    "sharedStateText": "",
+    "signedOutSelector": "",
+    "sourceRevision": "",
+    "transitionSharedSelector": "",
+    "transmittalPath": "",
+    "trashPath": "",
+    "uploadCleanSelector": "",
+    "uploadedDownloadSelector": "",
+    "validAuditSelector": "",
+    "validCdePath": "",
+    "verifyAuditSelector": "",
+    "versionFilePath": "",
+    "wordDocumentSelector": "",
+    "wordEditorSelector": "",
+    "wordFrameSelector": "",
+    "wordPath": "",
+    "wordSaveSelector": "",
+    "workspacePath": "",
+    "workspacePresetPath": "",
+    "wrongPublicPassword": ""
+  },
+  "actors": {
+    "MEMBER": "",
+    "SECOND_MEMBER": "",
+    "ADMIN": "",
+    "SUPER_ADMIN": "",
+    "READONLY": "",
+    "OUTSIDER": "",
+    "RECIPIENT": "",
+    "APPROVER": ""
+  },
+  "projects": {
+    "desktop-vi-VN": {
+      "variables": {},
+      "actors": {}
+    },
+    "mobile-vi-VN": {
+      "variables": {},
+      "actors": {}
+    },
+    "desktop-en": {
+      "variables": {},
+      "actors": {}
+    },
+    "mobile-en": {
+      "variables": {},
+      "actors": {}
+    },
+    "desktop-ru": {
+      "variables": {},
+      "actors": {}
+    },
+    "mobile-ru": {
+      "variables": {},
+      "actors": {}
+    },
+    "desktop-zh-CN": {
+      "variables": {},
+      "actors": {}
+    },
+    "mobile-zh-CN": {
+      "variables": {},
+      "actors": {}
+    }
+  },
+  "scenarios": [
+    {
+      "id": "identity-roles-cross-workspace",
+      "group": "identity",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "READONLY",
+          "action": "goto",
+          "value": "{{filePath}}"
+        },
+        {
+          "actor": "READONLY",
+          "action": "absent",
+          "selector": "{{editControlSelector}}"
+        },
+        {
+          "actor": "OUTSIDER",
+          "action": "goto",
+          "value": "{{filePath}}"
+        },
+        {
+          "actor": "OUTSIDER",
+          "action": "visible",
+          "selector": "{{accessDeniedSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "identity-session-revocation",
+      "group": "identity",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{filePath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{memberSessionPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{revokeSessionSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{signedOutSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "drive-upload-chunk-checksum",
+      "group": "drive",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{workspacePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "upload",
+          "selector": "{{chunkUploadInputSelector}}",
+          "value": "{{largeFixture}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{uploadCleanSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "download",
+          "selector": "{{uploadedDownloadSelector}}",
+          "sha256": "{{largeFixtureSha256}}"
+        }
+      ]
+    },
+    {
+      "id": "drive-scan-error-infected",
+      "group": "drive",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{infectedFilePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "disabled",
+          "selector": "{{downloadControlSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{quarantineBadgeSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{scanErrorFilePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "disabled",
+          "selector": "{{downloadControlSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{scanErrorBadgeSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "drive-version-restore-hash",
+      "group": "drive",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{versionFilePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{restoreVersionSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{confirmRestoreSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "download",
+          "selector": "{{downloadControlSelector}}",
+          "sha256": "{{restoredVersionSha256}}"
+        }
+      ]
+    },
+    {
+      "id": "sharing-public-password-limit-revoke",
+      "group": "collaboration",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "RECIPIENT",
+          "action": "goto",
+          "value": "{{publicPasswordPath}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "fill",
+          "selector": "{{publicPasswordSelector}}",
+          "value": "{{wrongPublicPassword}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "click",
+          "selector": "{{publicUnlockSelector}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "visible",
+          "selector": "{{publicDeniedSelector}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "fill",
+          "selector": "{{publicPasswordSelector}}",
+          "value": "{{publicPassword}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "click",
+          "selector": "{{publicUnlockSelector}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "download",
+          "selector": "{{publicDownloadSelector}}",
+          "sha256": "{{publicFixtureSha256}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "click",
+          "selector": "{{publicDownloadSelector}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "visible",
+          "selector": "{{publicLimitSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{shareFilePath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{revokePublicSelector}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "reload"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "visible",
+          "selector": "{{publicRevokedSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "sharing-expiry",
+      "group": "collaboration",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "RECIPIENT",
+          "action": "goto",
+          "value": "{{expiredPublicPath}}"
+        },
+        {
+          "actor": "RECIPIENT",
+          "action": "visible",
+          "selector": "{{publicExpiredSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "collaboration-comment-mention-realtime",
+      "group": "collaboration",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{filePath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{filePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "fill",
+          "selector": "{{commentInputSelector}}",
+          "value": "{{mentionComment}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{commentSubmitSelector}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "text",
+          "selector": "{{commentListSelector}}",
+          "value": "{{mentionComment}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "visible",
+          "selector": "{{mentionNotificationSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "office-word-two-editor-save",
+      "group": "office",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{wordPath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{wordPath}}"
+        },
+        {
+          "action": "parallel",
+          "actor": "MEMBER",
+          "lanes": [
+            [
+              {
+                "actor": "MEMBER",
+                "action": "press",
+                "selector": "{{wordEditorSelector}}",
+                "value": "{{firstEditKeys}}",
+                "frame": "{{wordFrameSelector}}"
+              }
+            ],
+            [
+              {
+                "actor": "SECOND_MEMBER",
+                "action": "press",
+                "selector": "{{wordEditorSelector}}",
+                "value": "{{secondEditKeys}}",
+                "frame": "{{wordFrameSelector}}"
+              }
+            ]
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{wordDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{wordFrameSelector}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "text",
+          "selector": "{{wordDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{wordFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{wordSaveSelector}}",
+          "frame": "{{wordFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{officeSavedSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "reload"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{wordDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{wordFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{wordDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{wordFrameSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "office-excel-two-editor-save",
+      "group": "office",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{excelPath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{excelPath}}"
+        },
+        {
+          "action": "parallel",
+          "actor": "MEMBER",
+          "lanes": [
+            [
+              {
+                "actor": "MEMBER",
+                "action": "press",
+                "selector": "{{excelEditorSelector}}",
+                "value": "{{firstEditKeys}}",
+                "frame": "{{excelFrameSelector}}"
+              }
+            ],
+            [
+              {
+                "actor": "SECOND_MEMBER",
+                "action": "press",
+                "selector": "{{excelEditorSelector}}",
+                "value": "{{secondEditKeys}}",
+                "frame": "{{excelFrameSelector}}"
+              }
+            ]
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{excelDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{excelFrameSelector}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "text",
+          "selector": "{{excelDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{excelFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{excelSaveSelector}}",
+          "frame": "{{excelFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{officeSavedSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "reload"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{excelDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{excelFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{excelDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{excelFrameSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "office-powerpoint-two-editor-save",
+      "group": "office",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{powerpointPath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{powerpointPath}}"
+        },
+        {
+          "action": "parallel",
+          "actor": "MEMBER",
+          "lanes": [
+            [
+              {
+                "actor": "MEMBER",
+                "action": "press",
+                "selector": "{{powerpointEditorSelector}}",
+                "value": "{{firstEditKeys}}",
+                "frame": "{{powerpointFrameSelector}}"
+              }
+            ],
+            [
+              {
+                "actor": "SECOND_MEMBER",
+                "action": "press",
+                "selector": "{{powerpointEditorSelector}}",
+                "value": "{{secondEditKeys}}",
+                "frame": "{{powerpointFrameSelector}}"
+              }
+            ]
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{powerpointDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{powerpointFrameSelector}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "text",
+          "selector": "{{powerpointDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{powerpointFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{powerpointSaveSelector}}",
+          "frame": "{{powerpointFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{officeSavedSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "reload"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{powerpointDocumentSelector}}",
+          "value": "{{firstEditExpected}}",
+          "frame": "{{powerpointFrameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{powerpointDocumentSelector}}",
+          "value": "{{secondEditExpected}}",
+          "frame": "{{powerpointFrameSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "office-lock-conflict-readonly",
+      "group": "office",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{lockedOfficePath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{lockedOfficePath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "visible",
+          "selector": "{{officeLockConflictSelector}}"
+        },
+        {
+          "actor": "READONLY",
+          "action": "goto",
+          "value": "{{wordPath}}"
+        },
+        {
+          "actor": "READONLY",
+          "action": "absent",
+          "selector": "{{officeEditSelector}}"
+        }
+      ]
+    },
+    {
+      "id": "cde-naming-guards-transition",
+      "group": "cde",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{invalidCdePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{transitionSharedSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{namingGuardErrorSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{validCdePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{transitionSharedSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{lifecycleStateSelector}}",
+          "value": "{{sharedStateText}}"
+        }
+      ]
+    },
+    {
+      "id": "cde-concurrent-sequence",
+      "group": "cde",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{newDocumentPath}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "goto",
+          "value": "{{newDocumentPath}}"
+        },
+        {
+          "action": "parallel",
+          "actor": "MEMBER",
+          "lanes": [
+            [
+              {
+                "actor": "MEMBER",
+                "action": "click",
+                "selector": "{{createDocumentSelector}}"
+              }
+            ],
+            [
+              {
+                "actor": "SECOND_MEMBER",
+                "action": "click",
+                "selector": "{{createDocumentSelector}}"
+              }
+            ]
+          ]
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{createdDocumentNameSelector}}"
+        },
+        {
+          "actor": "SECOND_MEMBER",
+          "action": "visible",
+          "selector": "{{createdDocumentNameSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "distinct-text",
+          "selector": "{{createdDocumentNameSelector}}",
+          "otherActor": "SECOND_MEMBER"
+        }
+      ]
+    },
+    {
+      "id": "cde-approval-publish-archive",
+      "group": "cde",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "APPROVER",
+          "action": "goto",
+          "value": "{{approvalPath}}"
+        },
+        {
+          "actor": "APPROVER",
+          "action": "click",
+          "selector": "[data-testid=\"approval-approve\"]"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{approvedCdePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{lifecycleStateSelector}}",
+          "value": "{{publishedStateText}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "click",
+          "selector": "{{archiveTransitionSelector}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "{{lifecycleStateSelector}}",
+          "value": "{{archivedStateText}}"
+        }
+      ]
+    },
+    {
+      "id": "cde-transmittal-pinned-version",
+      "group": "cde",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{transmittalPath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "text",
+          "selector": "[data-testid=\"transmittal-pinned-version\"]",
+          "value": "{{pinnedVersionText}}"
+        }
+      ]
+    },
+    {
+      "id": "presets-bind-snapshot-missing-plugin",
+      "group": "presets",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{presetPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{exportPresetSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{workspacePresetPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "[data-testid=\"workspace-apply-preset\"]"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{selectPresetSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{acknowledgePresetSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "[data-testid=\"preset-apply\"]"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "text",
+          "selector": "{{presetSnapshotSelector}}",
+          "value": "{{expectedPresetText}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{missingPluginPresetPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "visible",
+          "selector": "[data-testid=\"unavailable-plugin-modules\"]"
+        }
+      ]
+    },
+    {
+      "id": "plugins-superadmin-review-build",
+      "group": "presets",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "goto",
+          "value": "{{pluginAdminPath}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "upload",
+          "selector": "{{pluginPackageInputSelector}}",
+          "value": "{{pluginFixture}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "visible",
+          "selector": "{{pluginValidationSelector}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "fill",
+          "selector": "{{pluginReviewNoteSelector}}",
+          "value": "{{pluginReviewNote}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "click",
+          "selector": "{{approvePluginSelector}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "fill",
+          "selector": "{{pluginRevisionSelector}}",
+          "value": "{{sourceRevision}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "click",
+          "selector": "{{requestPluginBuildSelector}}"
+        },
+        {
+          "actor": "SUPER_ADMIN",
+          "action": "visible",
+          "selector": "{{pluginBuildCompletedSelector}}",
+          "timeoutMs": 1200000
+        },
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{pluginAdminPath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "{{accessDeniedSelector}}"
+        }
+      ],
+      "timeoutMs": 1500000
+    },
+    {
+      "id": "governance-hold-purge-retry-quota",
+      "group": "governance",
+      "mutates": true,
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{heldFilePath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{setHoldSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "visible",
+          "selector": "{{holdBadgeSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{trashPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{purgePreviewSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "text",
+          "selector": "{{heldCountSelector}}",
+          "value": "{{heldCountText}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{purgeConfirmSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "visible",
+          "selector": "{{purgeCompletedSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{operationsPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{retryCleanupSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "visible",
+          "selector": "{{cleanupDoneSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "text",
+          "selector": "{{quotaBalanceSelector}}",
+          "value": "{{expectedQuotaText}}"
+        }
+      ]
+    },
+    {
+      "id": "governance-audit-export-verify",
+      "group": "governance",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "action": "goto",
+          "value": "{{auditPath}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "click",
+          "selector": "{{verifyAuditSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "visible",
+          "selector": "{{validAuditSelector}}"
+        },
+        {
+          "actor": "ADMIN",
+          "action": "download",
+          "selector": "{{exportAuditSelector}}",
+          "sha256": "{{auditExportSha256}}"
+        }
+      ]
+    },
+    {
+      "id": "interface-keyboard-labels-mobile",
+      "group": "interface",
+      "mutates": false,
+      "steps": [
+        {
+          "actor": "MEMBER",
+          "action": "goto",
+          "value": "{{workspacePath}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "overflow"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "press",
+          "selector": "{{searchLauncherSelector}}",
+          "value": "Enter"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "focused",
+          "selector": "[data-testid=\"search-input\"]"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "attribute",
+          "selector": "[data-testid=\"search-input\"]",
+          "attribute": "aria-label",
+          "values": {
+            "vi-VN": "Tìm file, metadata",
+            "en": "Search files and metadata",
+            "ru": "Поиск файлов и метаданных",
+            "zh-CN": "搜索文件和元数据"
+          }
+        },
+        {
+          "actor": "MEMBER",
+          "action": "fill",
+          "selector": "[data-testid=\"search-input\"]",
+          "value": "{{fixtureSearchText}}"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "visible",
+          "selector": "[data-testid=\"search-hit\"]"
+        },
+        {
+          "actor": "MEMBER",
+          "action": "overflow"
+        }
+      ]
+    }
+  ]
+}

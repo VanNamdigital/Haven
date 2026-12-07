@@ -1,0 +1,44 @@
+# Optional overlay; fill image digests and token file before enabling.
+services:
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?Configure a reviewed immutable Prometheus image}
+    restart: unless-stopped
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=30d]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    secrets: [metrics_bearer_token]
+    networks: [default]
+    mem_limit: 1g
+    read_only: true
+    security_opt: [no-new-privileges:true]
+  blackbox:
+    image: ${BLACKBOX_IMAGE:?Configure a reviewed immutable blackbox exporter image}
+    restart: unless-stopped
+    command: [--config.file=/etc/blackbox/config.yml]
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox/config.yml:ro
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 128m
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:?Configure a reviewed immutable Alertmanager image}
+    restart: unless-stopped
+    command: [--config.file=/etc/alertmanager/config.yml, --storage.path=/alertmanager]
+    volumes:
+      - ${ALERTMANAGER_CONFIG_FILE:?Configure rendered contact routing}:/etc/alertmanager/config.yml:ro
+      - alertmanager_data:/alertmanager
+    secrets: [alert_receiver_token]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+secrets:
+  metrics_bearer_token:
+    file: ${METRICS_BEARER_TOKEN_FILE:?Configure a secret file containing a valid API bearer token}
+  alert_receiver_token:
+    file: ${ALERT_RECEIVER_TOKEN_FILE:?Configure a secret file containing the receiver bearer token}
+volumes:
+  prometheus_data:
+  alertmanager_data:

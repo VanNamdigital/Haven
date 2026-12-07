@@ -1,0 +1,14 @@
+{
+  "variables":{"workspacePath":"","filePath":"","officePath":"","presetPath":"","governancePath":"","fixtureFile":""},
+  "actors":{"MEMBER":"","OUTSIDER":"","ADMIN":"","SECOND_MEMBER":""},
+  "scenarios":[
+    {"id":"role-visibility","group":"identity","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{workspacePath}}"},{"actor":"MEMBER","action":"visible","selector":"nav"}]},
+    {"id":"drive-detail","group":"drive","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{filePath}}"},{"actor":"MEMBER","action":"visible","selector":"main"}]},
+    {"id":"independent-session","group":"collaboration","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{filePath}}"},{"actor":"SECOND_MEMBER","action":"goto","value":"{{filePath}}"},{"actor":"SECOND_MEMBER","action":"visible","selector":"main"}]},
+    {"id":"office-two-sessions","group":"office","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{officePath}}"},{"actor":"SECOND_MEMBER","action":"goto","value":"{{officePath}}"},{"actor":"MEMBER","action":"visible","selector":"iframe"},{"actor":"SECOND_MEMBER","action":"visible","selector":"iframe"}]},
+    {"id":"cde-navigation","group":"cde","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{workspacePath}}"},{"actor":"MEMBER","action":"visible","selector":"main"}]},
+    {"id":"preset-management","group":"presets","mutates":false,"steps":[{"actor":"ADMIN","action":"goto","value":"{{presetPath}}"},{"actor":"ADMIN","action":"visible","selector":"main"}]},
+    {"id":"governance-management","group":"governance","mutates":false,"steps":[{"actor":"ADMIN","action":"goto","value":"{{governancePath}}"},{"actor":"ADMIN","action":"visible","selector":"main"}]},
+    {"id":"responsive-layout","group":"interface","mutates":false,"steps":[{"actor":"MEMBER","action":"goto","value":"{{workspacePath}}"},{"actor":"MEMBER","action":"overflow"}]}
+  ]
+}

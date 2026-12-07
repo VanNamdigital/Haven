@@ -1,0 +1,10 @@
+{
+  "report": "output/operations/probes.json",
+  "endpoints": [
+    {"name":"frontend","url":"","expectedStatus":200},
+    {"name":"api-ready","url":"","expectedStatus":200,"jsonStatus":"ready"},
+    {"name":"identity","url":"","expectedStatus":200},
+    {"name":"office","url":"","expectedStatus":200},
+    {"name":"public-download","url":"","expectedStatus":200}
+  ]
+}

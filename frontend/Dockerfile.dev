@@ -1,0 +1,5 @@
+FROM node:20-alpine
+WORKDIR /app
+
+# Keep container lightweight; source code is bind-mounted in dev compose.
+CMD ["sh", "-lc", "npm install && npm run dev -w frontend -- --host 0.0.0.0 --port 5173"]

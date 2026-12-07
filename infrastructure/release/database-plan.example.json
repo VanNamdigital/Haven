@@ -1,0 +1,1 @@
+{"namespace":"","migrationImage":"","psqlImage":"","migrationSecret":"","databaseTlsSecret":"","runtimeRole":"","backupEvidenceSha256":"","sourceManifest":"output/release/source-manifest.json","report":"output/release/database-plan.json"}

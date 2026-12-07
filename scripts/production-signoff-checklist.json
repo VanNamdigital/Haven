@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sourceOfTruth": "../wiki/00-single-source-of-truth.md",
+  "requiredCommands": [
+    "npm run build",
+    "npm run lint",
+    "npm test",
+    "npm run audit:security",
+    "docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev config --quiet",
+    "docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.prod.yml --env-file infrastructure/.env.prod config --quiet",
+    "npm run smoke:health",
+    "npm run smoke:api",
+    "npm run smoke:backup-dr",
+    "npm run smoke:pitr",
+    "npm run smoke:minio-media-restore -- --BackupDirectory <production-backup-media>",
+    "npm run smoke:load",
+    "npm run test:viewport -w frontend",
+    "npm run test:viewport:auth -w frontend"
+  ],
+  "functionalAreas": [
+    "User Drive",
+    "File and folder CRUD",
+    "Upload temp storage and antivirus promotion",
+    "Unsafe file gate",
+    "Sharing internal/team/external/public",
+    "Version history",
+    "Recycle bin and retention",
+    "Workspace roles and custom roles",
+    "Admin lifecycle and quota",
+    "Audit hash chain",
+    "Notifications and SMTP",
+    "Preview thumbnail/OCR/CAD",
+    "Health and metrics",
+    "Backup and recovery validation",
+    "Accessibility/i18n/mobile"
+  ]
+}

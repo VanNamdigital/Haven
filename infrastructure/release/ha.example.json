@@ -1,0 +1,6 @@
+{
+  "namespace":"", "runtimeSecret":"", "backupStatusClaim":"", "redisTlsSecret":"", "databaseTlsSecret":"",
+  "images":{"api":"","worker":"","frontend":""},
+  "frontend":{"API_BASE_URL":"","KEYCLOAK_URL":"","KEYCLOAK_REALM":"","KEYCLOAK_CLIENT_ID":""},
+  "report":"output/release/ha-plan.json"
+}

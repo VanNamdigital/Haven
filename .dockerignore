@@ -1,0 +1,15 @@
+.git
+node_modules
+**/node_modules
+**/dist
+**/coverage
+output
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+.codex
+.commandcode
+.playwright-cli
+test-results

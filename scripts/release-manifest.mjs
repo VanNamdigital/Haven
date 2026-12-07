@@ -1,0 +1,18 @@
+import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');const exec=promisify(execFile);
+const {stdout:revision}=await exec('git',['rev-parse','HEAD'],{cwd:root});const {stdout:dirty}=await exec('git',['status','--porcelain'],{cwd:root});
+const hashes={};const walk=async relative=>{for(const item of await readdir(path.join(root,relative),{withFileTypes:true})){const name=`${relative}/${item.name}`;if(item.isSymbolicLink())throw new Error('Release assets cannot contain symbolic links.');if(item.isDirectory())await walk(name);else hashes[name]=createHash('sha256').update(await readFile(path.join(root,name))).digest('hex');}};
+await walk('backend/dist');await walk('frontend/dist');
+const catalog=JSON.parse(await readFile(path.join(root,'backend/src/generated/plugin-packages.registry.json'),'utf8'));
+const migrations=(await readdir(path.join(root,'backend/src/migrations'))).filter(name=>/^\d+-/.test(name)).sort();
+const lockSha256=createHash('sha256').update(await readFile(path.join(root,'package-lock.json'))).digest('hex');
+const configKeys=['NODE_ENV','JOB_WORKER_ENABLED','OCR_LANGUAGES','CLAMAV_REQUIRED','MINIO_SERVER_SIDE_ENCRYPTION'];const publicConfig=Object.fromEntries(configKeys.map(key=>[key,process.env[key]??'']));
+const catalogSha256=createHash('sha256').update(await readFile(path.join(root,'backend/dist/generated/plugin-packages.registry.json'))).digest('hex');
+const sourceCatalogSha256=createHash('sha256').update(await readFile(path.join(root,'backend/src/generated/plugin-packages.registry.json'))).digest('hex');
+if(catalogSha256!==sourceCatalogSha256)throw new Error('Rebuild backend before preparing the release manifest.');
+const result={formatVersion:1,generatedAt:new Date().toISOString(),revision:revision.trim(),workingTreeDirty:Boolean(dirty.trim()),acceptance:'DEFERRED',deployed:false,lockSha256,catalog,catalogSha256,migrations,publicConfig,artifacts:hashes};
+const output=path.resolve(process.argv[2]??'output/release/source-manifest.json');await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2));process.stdout.write(`Prepared source artifact manifest (${Object.keys(hashes).length} files). No rollout performed.\n`);

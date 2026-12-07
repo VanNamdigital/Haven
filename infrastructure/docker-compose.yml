@@ -1,0 +1,447 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test -f /wal_archive/%f || cp %p /wal_archive/%f
+      - -c
+      - archive_timeout=60s
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - postgres_wal_archive:/wal_archive
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+    command:
+      [
+        "redis-server",
+        "--save",
+        "60",
+        "1",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD:-change_me}",
+      ]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_me}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a '${REDIS_PASSWORD:-change_me}' ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    volumes:
+      - clamav_data:/var/lib/clamav
+      - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+    expose:
+      - "3310"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "echo 'PING' | timeout 3 nc -w 1 127.0.0.1 3310 || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  minio:
+    build:
+      context: ..
+      dockerfile: infrastructure/minio/Dockerfile
+    image: haven-minio:2025-02-18-source
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      default:
+        aliases:
+          - dms-minio
+          - haven-minio
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          memory: 512M
+    command: ["start", "--http-enabled=true", "--proxy-headers=xforwarded", "--hostname-strict=false", "--import-realm"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /realms/dms HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | head -1 | grep -qE '200|301|302'",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-localhost}
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: ${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      HAVEN_FRONTEND_ORIGIN: ${WEB_PUBLIC_URL:-http://localhost:5180}
+      HAVEN_FRONTEND_LOOPBACK_ORIGIN: ${HAVEN_FRONTEND_LOOPBACK_ORIGIN:-http://127.0.0.1:5180}
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      default:
+        aliases:
+          - dms-keycloak
+          - haven-keycloak
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  collabora:
+    image: collabora/code:24.04.11.3.1
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          memory: 1024M
+    environment:
+      domain: ${COLLABORA_DOMAIN}
+      aliasgroup1: ${WEB_PUBLIC_URL:-http://localhost:5180}
+      aliasgroup2: ${API_PUBLIC_URL}
+      aliasgroup3: ${COLLABORA_PUBLIC_URL}
+      username: ${COLLABORA_USERNAME}
+      password: ${COLLABORA_PASSWORD}
+      extra_params: --o:ssl.enable=false --o:ssl.termination=true --o:home_mode.enable=true --o:net.frame_ancestors=${WEB_PUBLIC_URL:-http://localhost:5180} http://localhost:* http://127.0.0.1:*
+    ports:
+      - "127.0.0.1:9980:9980"
+    networks:
+      default:
+        aliases:
+          - dms-collabora
+          - haven-collabora
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9980/hosting/discovery"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: haven-migrate:local
+    restart: "no"
+    logging: *default-logging
+    env_file:
+      - ${HAVEN_ENV_FILE:-.env.prod}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SCARF_ANALYTICS: "false"
+      DO_NOT_TRACK: "1"
+    command: ["node", "dist/scripts/run-migrations.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: haven-api:local
+    restart: unless-stopped
+    logging: *default-logging
+    env_file:
+      - ${HAVEN_ENV_FILE:-.env.prod}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-change_me}@redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_TEMP: ${MINIO_BUCKET_TEMP:-dms-temp}
+      MINIO_BUCKET_QUARANTINE: ${MINIO_BUCKET_QUARANTINE}
+      MINIO_SERVER_SIDE_ENCRYPTION: ${MINIO_SERVER_SIDE_ENCRYPTION:-}
+      MINIO_ENABLE_BUCKET_VERSIONING: ${MINIO_ENABLE_BUCKET_VERSIONING:-true}
+      KEYCLOAK_BASE_URL: ${KEYCLOAK_BASE_URL}
+      KEYCLOAK_ADMIN_BASE_URL: ${KEYCLOAK_ADMIN_BASE_URL:-http://keycloak:8080}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER}
+      KEYCLOAK_JWKS_URI: ${KEYCLOAK_JWKS_URI}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_ADMIN_REALM:-master}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID:-admin-cli}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-}
+      KEYCLOAK_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Haven Workspace <no-reply@example.com>}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-25}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      COLLABORA_PUBLIC_URL: ${COLLABORA_PUBLIC_URL}
+      COLLABORA_INTERNAL_URL: ${COLLABORA_INTERNAL_URL:-http://collabora:9980}
+      COLLABORA_BROWSER_PATH: ${COLLABORA_BROWSER_PATH}
+      WOPI_BASE_URL: ${WOPI_BASE_URL}
+      API_PUBLIC_URL: ${API_PUBLIC_URL}
+      WEB_PUBLIC_URL: ${WEB_PUBLIC_URL:-}
+      DR_REPORTS_DIR: ${DR_REPORTS_DIR:-/app/output/dr-reports}
+      SCARF_ANALYTICS: "false"
+      DO_NOT_TRACK: "1"
+      JOB_WORKER_ENABLED: "false"
+      JOB_WORKER_REQUIRED: ${JOB_WORKER_REQUIRED:-true}
+      # Disabled by default. Enable only after an internal workspace is named
+      # in CAPABILITY_ROLLOUT_WORKSPACE_IDS and deployment audit is reviewed.
+      CAPABILITY_ROLLOUT_ENABLED: ${CAPABILITY_ROLLOUT_ENABLED:-false}
+      CAPABILITY_ROLLOUT_WORKSPACE_IDS: ${CAPABILITY_ROLLOUT_WORKSPACE_IDS:-}
+      CLAMAV_LARGE_FILE_THRESHOLD_BYTES: ${CLAMAV_LARGE_FILE_THRESHOLD_BYTES:-209715200}
+      CLAMAV_LARGE_TIMEOUT_MS: ${CLAMAV_LARGE_TIMEOUT_MS:-600000}
+      CLAMAV_STREAM_CHUNK_SIZE_BYTES: ${CLAMAV_STREAM_CHUNK_SIZE_BYTES:-1048576}
+      JOB_WORKER_CONCURRENCY: ${JOB_WORKER_CONCURRENCY:-4}
+      ANTIVIRUS_LARGE_QUEUE_CONCURRENCY: ${ANTIVIRUS_LARGE_QUEUE_CONCURRENCY:-1}
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng}
+      OCR_MAX_PDF_PAGES: ${OCR_MAX_PDF_PAGES:-3}
+      OCR_TIMEOUT_MS: ${OCR_TIMEOUT_MS:-120000}
+      OCR_PDF_RENDER_TIMEOUT_MS: ${OCR_PDF_RENDER_TIMEOUT_MS:-120000}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      default:
+        aliases:
+          - dms-api
+          - haven-api
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health/ready || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    volumes:
+      - ../output/dr-reports:/app/output/dr-reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      collabora:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.worker
+    image: haven-worker:local
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 12g
+    env_file:
+      - ${HAVEN_ENV_FILE:-.env.prod}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-change_me}@redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_TEMP: ${MINIO_BUCKET_TEMP:-dms-temp}
+      MINIO_BUCKET_QUARANTINE: ${MINIO_BUCKET_QUARANTINE}
+      MINIO_SERVER_SIDE_ENCRYPTION: ${MINIO_SERVER_SIDE_ENCRYPTION:-}
+      MINIO_ENABLE_BUCKET_VERSIONING: ${MINIO_ENABLE_BUCKET_VERSIONING:-true}
+      KEYCLOAK_BASE_URL: ${KEYCLOAK_BASE_URL}
+      KEYCLOAK_ADMIN_BASE_URL: ${KEYCLOAK_ADMIN_BASE_URL:-http://keycloak:8080}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER}
+      KEYCLOAK_JWKS_URI: ${KEYCLOAK_JWKS_URI}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Haven Workspace <no-reply@example.com>}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-25}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SCARF_ANALYTICS: "false"
+      DO_NOT_TRACK: "1"
+      JOB_WORKER_ENABLED: "true"
+      JOB_WORKER_REQUIRED: ${JOB_WORKER_REQUIRED:-true}
+      CAPABILITY_ROLLOUT_ENABLED: ${CAPABILITY_ROLLOUT_ENABLED:-false}
+      CAPABILITY_ROLLOUT_WORKSPACE_IDS: ${CAPABILITY_ROLLOUT_WORKSPACE_IDS:-}
+      CLAMAV_LARGE_FILE_THRESHOLD_BYTES: ${CLAMAV_LARGE_FILE_THRESHOLD_BYTES:-209715200}
+      CLAMAV_LARGE_TIMEOUT_MS: ${CLAMAV_LARGE_TIMEOUT_MS:-600000}
+      CLAMAV_STREAM_CHUNK_SIZE_BYTES: ${CLAMAV_STREAM_CHUNK_SIZE_BYTES:-1048576}
+      JOB_WORKER_CONCURRENCY: ${JOB_WORKER_CONCURRENCY:-1}
+      ANTIVIRUS_LARGE_QUEUE_CONCURRENCY: ${ANTIVIRUS_LARGE_QUEUE_CONCURRENCY:-1}
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng}
+      OCR_MAX_PDF_PAGES: ${OCR_MAX_PDF_PAGES:-3}
+      IFC_CONVERSION_MAX_INDICES_FOR_EDGE: ${IFC_CONVERSION_MAX_INDICES_FOR_EDGE:-0}
+      IFC_CONVERSION_MIN_TILE_SIZE: ${IFC_CONVERSION_MIN_TILE_SIZE:-1000}
+      IFC_CONVERSION_DISABLE_GEOMETRY_REUSE: ${IFC_CONVERSION_DISABLE_GEOMETRY_REUSE:-false}
+      IFC_CONVERSION_INCLUDE_TYPES: ${IFC_CONVERSION_INCLUDE_TYPES:-}
+      IFC_CONVERSION_EXCLUDE_TYPES: ${IFC_CONVERSION_EXCLUDE_TYPES:-IFCSPACE,IFCOPENINGELEMENT,IFCANNOTATION,IFCGRID,IFCGRIDAXIS}
+      IFC_CONVERSION_TIMEOUT_MS: ${IFC_CONVERSION_TIMEOUT_MS:-600000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"const Redis=require('ioredis'); const r=new Redis(process.env.REDIS_URL); r.get('dms:worker:heartbeat').then(v=>{r.disconnect(); process.exit(v?0:1);}).catch(()=>process.exit(1));\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    image: haven-frontend:local
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      API_BASE_URL: ${FRONTEND_API_BASE_URL}
+      KEYCLOAK_URL: ${FRONTEND_KEYCLOAK_URL}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_CLIENT_ID: ${FRONTEND_KEYCLOAK_CLIENT_ID}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT}:80"
+    networks:
+      default:
+        aliases:
+          - dms-frontend
+          - haven-frontend
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      api:
+        condition: service_healthy
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    logging: *default-logging
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    environment:
+      CLOUDFLARE_TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      default:
+        aliases:
+          - dms-cloudflared
+          - haven-cloudflared
+
+volumes:
+  postgres_data:
+  postgres_wal_archive:
+  redis_data:
+  minio_data:
+  clamav_data:

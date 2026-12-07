@@ -1,0 +1,8 @@
+{
+  "name": "get-pixels",
+  "version": "3.3.4",
+  "description": "DMS safe replacement for the legacy get-pixels package.",
+  "main": "index.js",
+  "license": "AGPL-3.0-only",
+  "private": true
+}

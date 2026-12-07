@@ -1,0 +1,21 @@
+Haven CE
+Copyright 2026 Van Nam Digital (https://vannamdigital.top) and Haven contributors.
+
+The combined Haven CE application is distributed under GNU AGPL version 3 only
+(SPDX: AGPL-3.0-only). See LICENSE. It is provided WITHOUT ANY WARRANTY.
+Source, installation scripts and dependency lockfile:
+https://github.com/VanNamdigital/Haven
+
+Earlier Haven source was provided under Apache-2.0. Those original grants and
+applicable attribution notices remain effective for that material; the original
+license is retained at licenses/Apache-2.0.txt. This does not offer the combined
+AGPL-covered application under Apache-2.0 or relicense third-party works.
+
+Third-party components retain their own licenses and copyright notices.
+See THIRD_PARTY_NOTICES.md, licenses/, package lockfile and upstream notices.
+The standalone plugin contracts in plugin-sdk/ retain Apache-2.0; the independently
+licensed PDF watermark plugin retains MIT, with its font under SIL OFL-1.1.
+
+Haven names and logos identify this project. No right to imply endorsement is
+granted. TRADEMARK.md does not restrict the modification, redistribution or
+commercial-use rights granted by the applicable software licenses.

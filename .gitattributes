@@ -1,0 +1,4 @@
+*.sh text eol=lf
+infrastructure/clamav/*.conf text eol=lf
+# Preserve upstream legal texts verbatim, including their original whitespace.
+licenses/npm/** -text -whitespace

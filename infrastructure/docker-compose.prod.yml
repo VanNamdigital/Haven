@@ -1,0 +1,80 @@
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+
+  clamav:
+    mem_limit: 4g
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4096M
+
+  api:
+    environment:
+      DATABASE_URL: ${DATABASE_RUNTIME_URL:?Set DATABASE_RUNTIME_URL to a provisioned non-owner runtime role}
+      BACKUP_STATUS_FILE: /backup-status/backup-status.json
+      MINIO_ACCESS_KEY: ${MINIO_RUNTIME_ACCESS_KEY:?Provision a scoped MinIO runtime access key}
+      MINIO_SECRET_KEY: ${MINIO_RUNTIME_SECRET_KEY:?Provision a scoped MinIO runtime secret key}
+      MINIO_MANAGE_BUCKETS: "false"
+    volumes:
+      - postgres_backups:/backup-status:ro
+    mem_limit: 2g
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+
+  worker:
+    environment:
+      DATABASE_URL: ${DATABASE_RUNTIME_URL:?Set DATABASE_RUNTIME_URL to a provisioned non-owner runtime role}
+      MINIO_ACCESS_KEY: ${MINIO_RUNTIME_ACCESS_KEY:?Provision a scoped MinIO runtime access key}
+      MINIO_SECRET_KEY: ${MINIO_RUNTIME_SECRET_KEY:?Provision a scoped MinIO runtime secret key}
+      MINIO_MANAGE_BUCKETS: "false"
+    mem_limit: 12g
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 12G
+
+  postgres-backup:
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    image: haven-postgres-backup:local
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_BACKUP_DIR: /backups
+      POSTGRES_BACKUP_CRON: "${POSTGRES_BACKUP_CRON:-0 2 * * *}"
+      POSTGRES_BACKUP_RETENTION_DAYS: ${POSTGRES_BACKUP_RETENTION_DAYS:-14}
+      POSTGRES_BACKUP_RCLONE_REMOTE: ${POSTGRES_BACKUP_RCLONE_REMOTE:-}
+      POSTGRES_BACKUP_REMOTE_COMMAND: ${POSTGRES_BACKUP_REMOTE_COMMAND:-}
+      POSTGRES_BACKUP_REQUIRE_REMOTE: ${POSTGRES_BACKUP_REQUIRE_REMOTE:-false}
+      POSTGRES_BACKUP_RUN_ON_START: ${POSTGRES_BACKUP_RUN_ON_START:-false}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - postgres_backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    mem_limit: 512m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+volumes:
+  postgres_backups:

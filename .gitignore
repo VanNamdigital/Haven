@@ -1,0 +1,33 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+!infrastructure/.env.prod.example
+backend/node_modules/
+backend/dist/
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+npm-debug.log*
+.frontend-dev*.log
+frontend-dev*.log
+.tmp.*
+.playwright-cli/
+test-results/
+output/
+/file test/
+/TEST_*_RESULT.md
+.commandcode/
+tmp-*-bundle.js
+fix-app*.js
+*.local
+_obsidian-wiki-temp/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.log
+# Local deployment overlays may refer to private volumes, domains or credentials.
+infrastructure/docker-compose.local*.yml
+.kiro_tmp/

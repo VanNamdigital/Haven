@@ -1,0 +1,12 @@
+{
+  "namespace":"", "storageClass":"", "failureDomain":"",
+  "operatorVersions":{"cloudNativePG":"","barmanPlugin":"","minio":""},
+  "images":{"postgres":"","minio":"","keycloak":"","collabora":"","redis":"","sentinel":""},
+  "postgres":{"appOwnerSecret":"","identityOwnerSecret":"","database":"","owner":"","identityDatabase":"","identityOwner":"","size":"","walSize":""},
+  "backup":{"credentialSecret":"","destination":"","endpoint":"","retention":"","schedule":""},
+  "redis":{"chartVersion":"","passwordSecret":"","tlsSecret":"","size":""},
+  "minio":{"configurationSecret":"","tlsSecret":"","volumeSize":"","standardParity":""},
+  "identity":{"runtimeSecret":"","host":"","tlsSecret":""},
+  "office":{"runtimeSecret":"","host":"","tlsSecret":"","wopiHost":""},
+  "ingressClass":"", "reportDirectory":"output/release/stateful-ha"
+}

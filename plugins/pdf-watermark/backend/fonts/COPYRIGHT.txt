@@ -1,0 +1,5 @@
+NotoSansCJKsc-Regular.otf — Noto Sans CJK SC, version 2.004
+Copyright 2014-2021 Adobe (http://www.adobe.com/).
+Licensed under SIL Open Font License 1.1; see OFL.txt.
+Upstream source: https://github.com/notofonts/noto-cjk/tree/main/Sans
+The font binary is unmodified.

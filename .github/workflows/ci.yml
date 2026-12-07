@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --global npm@11.21.0 && npm ci
+
+      - name: Verify generated plugin registries
+        run: npm run plugin:verify
+
+      - name: Security scanner failure regression
+        run: node scripts/test-security-gate.mjs
+
+      - name: Dependency security and local fork regression
+        run: npm run audit:security
+
+      - name: Architecture guard
+        run: npm run arch-guard -w backend
+
+      - name: Offline plugin CLI regression
+        run: npm run test:plugin
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: |
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Audit PostgreSQL integration and runtime role
+        run: node scripts/test-audit-integrity.mjs
+
+      - name: CDE activation and project directory integration
+        run: npm run test:cde-activation
+
+      - name: PDF watermark integration
+        run: node scripts/test-pdf-watermark.mjs
+
+      - name: Worker IFC converter compatibility
+        run: node scripts/test-ifc-converter-compatibility.mjs
+
+      - name: Build and scan production images
+        timeout-minutes: 20
+        run: |
+          docker build -f backend/Dockerfile -t haven-ci-api:${{ github.sha }} .
+          docker build -f backend/Dockerfile.worker -t haven-ci-worker:${{ github.sha }} .
+          docker build -f frontend/Dockerfile -t haven-ci-frontend:${{ github.sha }} .
+          bash scripts/scan-production-images.sh haven-ci-api:${{ github.sha }} haven-ci-worker:${{ github.sha }} haven-ci-frontend:${{ github.sha }}
+          node scripts/test-production-frontend-image.mjs haven-ci-frontend:${{ github.sha }} output/production-signoff/image-security/frontend-http-smoke.json
+          node scripts/test-production-worker-image.mjs haven-ci-worker:${{ github.sha }} output/production-signoff/image-security/worker-runtime-smoke.json
+
+      - name: Preserve image security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-security-${{ github.sha }}
+          path: output/production-signoff/image-security/
+          if-no-files-found: error
+
+      - name: Prepare Compose validation templates
+        run: |
+          cp .env.example infrastructure/.env.dev
+          cp infrastructure/.env.prod.example infrastructure/.env.prod
+
+      - name: Validate dev Compose graph
+        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev config --quiet
+
+      - name: Validate production-like Compose graph
+        env:
+          DATABASE_RUNTIME_URL: postgresql://haven_runtime:compose-validation-only@postgres:5432/dms
+          MINIO_RUNTIME_ACCESS_KEY: compose-validation-only
+          MINIO_RUNTIME_SECRET_KEY: compose-validation-only-not-runtime-credentials
+        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.prod.yml --env-file infrastructure/.env.prod config --quiet
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: verify
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --global npm@11.21.0 && npm ci
+
+      - name: Prepare disposable CI environment
+        run: |
+          cp .env.example infrastructure/.env.dev
+          cp .env.example infrastructure/.env.prod
+          echo 'DMS_E2E_EMAIL=ci-admin@example.test' >> infrastructure/.env.dev
+          echo 'DMS_E2E_PASSWORD=ci-test-account-only' >> infrastructure/.env.dev
+          echo 'ROUTE_TOKEN_SECRET=ci-test-route-secret-at-least-32-chars' >> infrastructure/.env.dev
+
+      - name: Start API, worker and real infrastructure
+        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev up -d --build --wait --wait-timeout 600 api worker frontend
+        timeout-minutes: 20
+
+      - name: Smoke health
+        run: npm run smoke:health
+
+      - name: Smoke API
+        run: npm run smoke:api
+
+      - name: Real Drive and construction CDE workflows
+        env:
+          DMS_E2E_EMAIL: ci-admin@example.test
+          DMS_E2E_PASSWORD: ci-test-account-only
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:mvp
+          npm run test:cde
+
+      - name: Capture failed service diagnostics
+        if: failure()
+        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev logs --no-color --tail 100
+
+      - name: Stop disposable CI services
+        if: always()
+        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev down --volumes

@@ -1,0 +1,97 @@
+{
+  "title": "DMS Cloud Workspace Overview",
+  "uid": "dms-overview",
+  "version": 1,
+  "tags": ["dms"],
+  "schemaVersion": 39,
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "title": "Service Status",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "dms_up", "legendFormat": "API" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 1 }]
+          },
+          "color": { "mode": "thresholds" }
+        }
+      }
+    },
+    {
+      "title": "Queue Depth (waiting)",
+      "type": "graph",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 8, "x": 4, "y": 0 },
+      "targets": [
+        { "expr": "dms_queue_depth", "legendFormat": "Waiting jobs" }
+      ]
+    },
+    {
+      "title": "Failed Jobs",
+      "type": "graph",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "dms_queue_failed", "legendFormat": "Failed jobs" }
+      ]
+    },
+    {
+      "title": "Storage Usage",
+      "type": "gauge",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "dms_storage_used_bytes", "legendFormat": "Used" },
+        { "expr": "dms_storage_quota_bytes", "legendFormat": "Quota" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      }
+    },
+    {
+      "title": "Upload Latency (p95)",
+      "type": "graph",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(dms_http_request_duration_seconds_bucket{method=\"POST\",route=\"/files/upload/complete\"}[5m])) by (le))", "legendFormat": "Upload p95" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      }
+    },
+    {
+      "title": "Preview Latency (p95)",
+      "type": "graph",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(dms_http_request_duration_seconds_bucket{route=~\"/files/.*/preview\"}[5m])) by (le))", "legendFormat": "Preview p95" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      }
+    },
+    {
+      "title": "Request Rate by Status",
+      "type": "graph",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 10 },
+      "targets": [
+        { "expr": "sum(rate(dms_http_requests_total[5m])) by (status)", "legendFormat": "{{ status }}" }
+      ]
+    }
+  ]
+}

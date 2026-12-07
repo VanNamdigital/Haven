@@ -1,0 +1,14 @@
+{
+  "context":"", "namespace":"", "api":"", "folderItemsField":"",
+  "workspaceId":"", "folderId":"", "fileId":"", "versionId":"", "objectKey":"", "objectSha256":"", "objectSizeBytes":"",
+  "maximumRecoverySeconds":"", "report":"output/acceptance/failover.json",
+  "faults":[
+    {"component":"postgres","selector":"cnpg.io/cluster=haven-db,cnpg.io/instanceRole=primary"},
+    {"component":"redis","selector":"app.kubernetes.io/instance=haven-redis"},
+    {"component":"minio","selector":"v1.min.io/tenant=haven-storage"},
+    {"component":"keycloak","selector":"app=haven-keycloak"},
+    {"component":"collabora","selector":"app=haven-collabora"},
+    {"component":"api","selector":"app=haven-api"},
+    {"component":"worker","selector":"app=haven-worker"}
+  ]
+}

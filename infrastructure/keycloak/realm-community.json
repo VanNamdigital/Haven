@@ -1,0 +1,84 @@
+{
+  "realm": "dms",
+  "enabled": true,
+  "loginTheme": "vision-pro",
+  "clients": [
+    {
+      "clientId": "dms-api",
+      "name": "DMS API",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": true,
+      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "redirectUris": [
+        "${HAVEN_FRONTEND_ORIGIN}/*",
+        "${HAVEN_FRONTEND_LOOPBACK_ORIGIN}/*",
+        "http://localhost:*",
+        "http://127.0.0.1:*"
+      ],
+      "webOrigins": [
+        "+",
+        "${HAVEN_FRONTEND_ORIGIN}",
+        "${HAVEN_FRONTEND_LOOPBACK_ORIGIN}"
+      ]
+    },
+    {
+      "clientId": "dms-web",
+      "name": "DMS Web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "audience-dms-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dms-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true",
+            "lightweight.claim": "false"
+          }
+        }
+      ],
+      "redirectUris": [
+        "${HAVEN_FRONTEND_ORIGIN}/*",
+        "${HAVEN_FRONTEND_LOOPBACK_ORIGIN}/*",
+        "http://localhost:*",
+        "http://127.0.0.1:*"
+      ],
+      "webOrigins": [
+        "+",
+        "${HAVEN_FRONTEND_ORIGIN}",
+        "${HAVEN_FRONTEND_LOOPBACK_ORIGIN}"
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "super_admin"
+      },
+      {
+        "name": "workspace_admin"
+      },
+      {
+        "name": "editor"
+      },
+      {
+        "name": "contributor"
+      },
+      {
+        "name": "viewer"
+      },
+      {
+        "name": "guest"
+      }
+    ]
+  }
+}

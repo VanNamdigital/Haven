@@ -1,0 +1,6 @@
+{
+  "revision":"", "catalogSha256":"", "sourceManifest":"output/release/source-manifest.json",
+  "images":{"api":"","worker":"","frontend":""},
+  "previousImages":{"api":"","worker":"","frontend":""},
+  "report":"output/release/deployment-plan.json"
+}

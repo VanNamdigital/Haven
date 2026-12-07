@@ -1,0 +1,112 @@
+groups:
+  - name: dms_alerts
+    interval: 30s
+    rules:
+      - alert: DMSDown
+        expr: dms_up == 0 or up{job="dms-api"} == 0 or absent(up{job="dms-api"})
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "DMS API is down"
+          description: "DMS API has been unreachable for over 1 minute."
+
+      - alert: DMSQueueDepthHigh
+        expr: dms_queue_depth > 100
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "DMS job queue depth high"
+          description: "Job queue has {{ $value }} waiting items for over 5 minutes."
+
+      - alert: DMSQueueFailedJobs
+        expr: dms_queue_failed > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "DMS job queue has failed jobs"
+          description: "Job queue has {{ $value }} failed items."
+
+      - alert: DMSStorageRunningOut
+        expr: (dms_storage_used_bytes / dms_storage_quota_bytes) > 0.85
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "DMS storage usage above 85%"
+          description: "Storage is {{ $value | humanizePercentage }} full."
+
+      - alert: DMSHighUploadLatency
+        expr: histogram_quantile(0.95, sum(rate(dms_route_duration_seconds_bucket{method="POST",route=~".*/files/upload/complete"}[5m])) by (le)) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "High upload latency p95"
+          description: "File upload p95 latency is {{ $value }}s."
+
+      - alert: DMSHighPreviewLatency
+        expr: histogram_quantile(0.95, sum(rate(dms_route_duration_seconds_bucket{route=~".*/files/.*/preview"}[5m])) by (le)) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "High preview latency p95"
+          description: "File preview p95 latency is {{ $value }}s."
+
+      - alert: DMSAuthErrors
+        expr: rate(dms_http_auth_errors_total[5m]) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "High auth error rate"
+          description: "Auth error rate is {{ $value }} req/s over 5m."
+
+      - alert: DMSAntivirusFailure
+        expr: dms_scan_transfers_pending > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Antivirus scan failures detected"
+          description: "Scan transfers remain unfinished; inspect provider/job status and retained cleanup records."
+      - alert: DMSOperationalEvidenceMissing
+        expr: dms_operations_observed == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Operational ledger queries failed" }
+      - alert: DMSEmailDeadLetter
+        expr: dms_email_dead_letter > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Email delivery exhausted automatic retries" }
+      - alert: DMSCleanupBacklog
+        expr: dms_cleanup_pending > 100
+        for: 30m
+        labels: { severity: warning }
+        annotations: { summary: "Object cleanup backlog needs reconciliation" }
+      - alert: DMSSigningStuck
+        expr: dms_signing_stuck > 0
+        for: 30m
+        labels: { severity: warning }
+        annotations: { summary: "Signing transactions require provider reconciliation" }
+      - alert: DMSBackupEvidenceMissingOrStale
+        expr: dms_backup_configured == 0 or (dms_backup_configured == 1 unless dms_backup_age_seconds < 90000)
+        for: 15m
+        labels: { severity: critical }
+        annotations: { summary: "No fresh PostgreSQL backup evidence" }
+      - alert: DMSBackupRemoteMissing
+        expr: dms_backup_remote_copied == 0
+        for: 15m
+        labels: { severity: critical }
+        annotations: { summary: "Latest backup has no successful remote-copy evidence" }
+      - alert: DMSPublicEndpointDown
+        expr: probe_success{job="dms-public-endpoints"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Public endpoint probe failed" }
+      - alert: DMSCertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry - time() < 1209600
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Public TLS certificate expires within 14 days" }
+      - alert: DMSAntivirusSignaturesStaleOrUnknown
+        expr: (dms_clamav_signatures_observed == 0 or dms_clamav_signature_age_seconds > dms_clamav_signature_max_age_seconds) and on(instance, job) dms_clamav_required == 1
+        for: 10m
+        labels: { severity: critical }
+        annotations: { summary: "ClamAV signature freshness is stale or unverified" }

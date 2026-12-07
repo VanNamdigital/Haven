@@ -1,0 +1,14 @@
+{
+  "api": "", "revision": "", "report": "output/acceptance/real-api.json",
+  "variables": {"workspaceId":"","otherWorkspaceId":"","fileId":"","versionId":""},
+  "scenarios": [
+    {"id":"G5-identity","group":"identity","steps":[{"actor":"MEMBER","method":"GET","path":"/auth/me","expectedStatuses":[200]},{"actor":"OUTSIDER","method":"GET","path":"/files?workspaceId={{workspaceId}}","expectedStatuses":[403]}]},
+    {"id":"G5-drive","group":"drive","steps":[{"actor":"MEMBER","method":"GET","path":"/files?workspaceId={{workspaceId}}","expectedStatuses":[200]}]},
+    {"id":"G5-collaboration","group":"collaboration","steps":[{"actor":"MEMBER","method":"GET","path":"/notifications","expectedStatuses":[200]}]},
+    {"id":"G5-office","group":"office","steps":[{"actor":"MEMBER","method":"GET","path":"/files/{{fileId}}/preview?workspaceId={{workspaceId}}","expectedStatuses":[200]}]},
+    {"id":"G5-cde","group":"cde","steps":[{"actor":"MEMBER","method":"GET","path":"/approvals/inbox","expectedStatuses":[200]}]},
+    {"id":"G5-presets","group":"presets","steps":[{"actor":"ADMIN","method":"GET","path":"/presets/plugins/catalog","expectedStatuses":[200]}]},
+    {"id":"G5-governance","group":"governance","steps":[{"actor":"ADMIN","method":"GET","path":"/admin/operations","expectedStatuses":[200]}]},
+    {"id":"G5-interface","group":"interface","steps":[{"actor":"MEMBER","method":"GET","path":"/health/live","expectedStatuses":[200],"assertions":[{"field":"status","equals":"ok"}]}]}
+  ]
+}

@@ -1,0 +1,27 @@
+# Production overlay: reviewed digests only. Use up --no-build after pull.
+# Keep configuration blank until real release/image evidence is available.
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Set reviewed immutable POSTGRES_IMAGE}
+  redis:
+    image: ${REDIS_IMAGE:?Set reviewed immutable REDIS_IMAGE}
+  clamav:
+    image: ${CLAMAV_IMAGE:?Set reviewed immutable CLAMAV_IMAGE}
+  minio:
+    image: ${MINIO_IMAGE:?Set reviewed immutable MINIO_IMAGE}
+  keycloak:
+    image: ${KEYCLOAK_IMAGE:?Set reviewed immutable KEYCLOAK_IMAGE}
+  collabora:
+    image: ${COLLABORA_IMAGE:?Set reviewed immutable COLLABORA_IMAGE}
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:?Set reviewed immutable CLOUDFLARED_IMAGE}
+  api:
+    image: ${API_IMAGE:?Set matching immutable API_IMAGE}
+  worker:
+    image: ${WORKER_IMAGE:?Set matching immutable WORKER_IMAGE}
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set matching immutable FRONTEND_IMAGE}
+  migrate:
+    image: ${MIGRATION_IMAGE:?Set matching immutable MIGRATION_IMAGE}
+  postgres-backup:
+    image: ${BACKUP_IMAGE:?Set reviewed immutable BACKUP_IMAGE}

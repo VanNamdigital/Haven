@@ -1,0 +1,60 @@
+services:
+  keycloak:
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: localhost
+
+  keycloak-seed:
+    image: node:22-alpine
+    restart: "no"
+    environment:
+      KEYCLOAK_SEED_BASE_URL: http://keycloak:8080
+      KEYCLOAK_SEED_ADMIN_REALM: ${KEYCLOAK_ADMIN_REALM:-master}
+      KEYCLOAK_SEED_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KEYCLOAK_SEED_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_SEED_REALM: ${KEYCLOAK_REALM:-dms}
+      KEYCLOAK_SEED_EMAIL: ${DMS_E2E_EMAIL:-smoke@example.test}
+      KEYCLOAK_SEED_PASSWORD: ${DMS_E2E_PASSWORD:-admin}
+      KEYCLOAK_SEED_NAME: ${DMS_E2E_NAME:-DMS E2E Admin}
+      KEYCLOAK_SEED_REDIRECT_ORIGINS: ${KEYCLOAK_SEED_REDIRECT_ORIGINS:-http://localhost:${FRONTEND_PORT:-5180},http://127.0.0.1:${FRONTEND_PORT:-5180}}
+      KEYCLOAK_SEED_ROLES: super_admin,workspace_admin
+    volumes:
+      - ../scripts/seed-keycloak-dev.mjs:/scripts/seed-keycloak-dev.mjs:ro
+    command: ["node", "/scripts/seed-keycloak-dev.mjs"]
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  migrate:
+    env_file: !override
+      - ${HAVEN_DEV_ENV_FILE:-.env.dev}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
+  api:
+    env_file: !override
+      - ${HAVEN_DEV_ENV_FILE:-.env.dev}
+    environment:
+      NODE_ENV: development
+    depends_on:
+      mailhog:
+        condition: service_started
+      keycloak-seed:
+        condition: service_completed_successfully
+    restart: "no"
+
+  worker:
+    env_file: !override
+      - ${HAVEN_DEV_ENV_FILE:-.env.dev}
+    environment:
+      NODE_ENV: development
+    depends_on:
+      mailhog:
+        condition: service_started
+    restart: "no"

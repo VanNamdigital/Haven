@@ -1,0 +1,73 @@
+{
+  "formatVersion": 1,
+  "id": "haven-pdf-watermark",
+  "version": "1.1.0",
+  "name": "PDF watermark",
+  "author": "Haven",
+  "license": "MIT",
+  "havenPluginApi": "1.0.0",
+  "compatibility": {
+    "haven": "^1.0.0"
+  },
+  "entrypoints": {
+    "backend": "index.ts",
+    "frontend": "index.tsx"
+  },
+  "permissions": [],
+  "modules": [
+    {
+      "id": "watermark",
+      "name": "PDF watermark",
+      "slot": "workspace_settings_tab",
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "watermarkText": {
+            "type": "string",
+            "title": "Unicode template: {workspace}, {recipient}, {issuedAt}, {identitySource}"
+          },
+          "opacity": {
+            "type": "integer",
+            "title": "Opacity (%)",
+            "enum": [
+              20,
+              30,
+              40,
+              50
+            ]
+          }
+        },
+        "required": [
+          "watermarkText"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "backend/index.ts",
+      "targets": [
+        "backend"
+      ]
+    },
+    {
+      "path": "frontend/index.tsx",
+      "targets": [
+        "frontend"
+      ]
+    },
+    {
+      "path": "backend/fonts/NotoSansCJKsc-Regular.otf",
+      "targets": [
+        "backend"
+      ]
+    },
+    {
+      "path": "backend/fonts/OFL.txt",
+      "targets": [
+        "backend"
+      ]
+    }
+  ]
+}
