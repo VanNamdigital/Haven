@@ -73,6 +73,12 @@ jobs:
       - run: npm install --global npm@11.21.0 && npm ci
       - run: npm run test:logic && npm run build
       - run: sh scripts/trial.sh up
+      - name: Scan and bind the exact release images
+        run: |
+          bash scripts/scan-production-images.sh \
+            ghcr.io/vannamdigital/haven-api:sha-${{ github.sha }} \
+            ghcr.io/vannamdigital/haven-worker:sha-${{ github.sha }} \
+            ghcr.io/vannamdigital/haven-frontend:sha-${{ github.sha }}
       - run: npm run smoke:health && npm run smoke:api
       - run: npx playwright install --with-deps chromium
       - run: npm run test:mvp && npm run test:cde
@@ -87,6 +93,7 @@ jobs:
           path: |
             output/mvp/
             output/cde/
+            output/production-signoff/image-security/
 
   promote:
     needs: verify

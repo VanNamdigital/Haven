@@ -1,8 +1,8 @@
-FROM node:22.23.3-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS native
+FROM node:22.23.5-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS native
 COPY infrastructure/native-hardening/build-zlib.sh infrastructure/native-hardening/write-proof.mjs infrastructure/native-hardening/sources.json /hardening/
 RUN sh /hardening/build-zlib.sh
 
-FROM node:22.23.3-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS builder
+FROM node:22.23.5-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.base.json .npmrc ./
@@ -17,7 +17,7 @@ RUN npm install --global npm@11.21.0 && npm ci
 COPY frontend ./frontend
 RUN npm run build -w frontend
 
-FROM nginx:1.30.5-alpine-slim@sha256:32463212baf0e7d91aded2e9b843a4f2b9e017804b8c9d5bae7b51dcef64389c AS runner
+FROM nginx:1.30.7-alpine-slim@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55 AS runner
 
 RUN apk upgrade --no-cache
 RUN rm -f /lib/libz.so.*

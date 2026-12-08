@@ -31,10 +31,14 @@ failed=0
 for image in "$@"; do
   label="${labels[$index]}"
   docker image inspect "$image" > "$report_dir/$label-image.json"
-  "$tools_dir/syft" scan "docker:$image" -o "cyclonedx-json=$report_dir/$label-sbom.cdx.json" || failed=1
+  # Syft uses a tag as the CycloneDX component version when given a tag.
+  # Scan the immutable config ID so both scanners and the identity gate bind
+  # their reports to the actual image, regardless of repository/tag spelling.
+  image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+  "$tools_dir/syft" scan "docker:$image_id" -o "cyclonedx-json=$report_dir/$label-sbom.cdx.json" || failed=1
   # Retain the unfiltered report. Only a verified source build can resolve a
   # backported native finding; generic ignore rules/VEX are never accepted.
-  "$tools_dir/grype" "docker:$image" -o json --file "$report_dir/$label-grype.json" || failed=1
+  "$tools_dir/grype" "docker:$image_id" -o json --file "$report_dir/$label-grype.json" || failed=1
   if [[ "$label" == api ]]; then
     node scripts/validate-image-scan.mjs "$report_dir/$label-grype.json" "$report_dir/$label-sbom.cdx.json" \
       "$image" - api "$report_dir/api-image-verification.json" || failed=1

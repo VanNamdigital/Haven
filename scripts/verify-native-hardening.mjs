@@ -31,7 +31,7 @@ export function assertNativeManifest(proof, names) {
 
 // Compare runtime binaries with an independently built native stage from this
 // checkout. A self-declared manifest or a version string alone is insufficient.
-export function assertScanImageIdentity(report, sbom) {
+export function assertScanImageIdentity(report, sbom, runtimeImageId) {
   const target = report.source?.target;
   assert.ok(target?.config && target.imageID, 'Scan must retain the immutable image config');
   const configBytes = Buffer.from(target.config, 'base64');
@@ -43,14 +43,24 @@ export function assertScanImageIdentity(report, sbom) {
     assert.equal(JSON.parse(manifestBytes).config.digest, target.imageID, 'Manifest points to a different image config');
     imageDigests.add(target.manifestDigest);
   }
-  assert.ok(imageDigests.has(sbom.metadata?.component?.version), 'SBOM was generated from a different image');
+  // Containerd image stores expose an OCI index ID while Grype retains the
+  // platform config/manifest IDs. The caller separately compares the runtime
+  // config and complete filesystem layers before accepting that index ID.
+  if (runtimeImageId !== undefined) {
+    assert.match(runtimeImageId, /^sha256:[a-f0-9]{64}$/);
+    imageDigests.add(runtimeImageId);
+  }
+  const component = sbom.metadata?.component;
+  const sbomDigest = component?.name === 'sha256' && /^[a-f0-9]{64}$/.test(component.version)
+    ? `sha256:${component.version}` : component?.version;
+  assert.ok(imageDigests.has(sbomDigest), 'SBOM was generated from a different image');
   const scannedConfig = JSON.parse(configBytes);
   return { target, scannedConfig };
 }
 
 export function verifyImageBinding(report, sbom, image) {
-  const { target, scannedConfig } = assertScanImageIdentity(report, sbom);
   const inspection = JSON.parse(docker('image', 'inspect', image))[0];
+  const { target, scannedConfig } = assertScanImageIdentity(report, sbom, inspection.Id);
   assert.deepEqual(inspection.RootFS.Layers, scannedConfig.rootfs.diff_ids, 'Scanned image differs from runtime filesystem');
   assert.deepEqual(inspection.Config, scannedConfig.config, 'Scanned image differs from runtime configuration');
   return { target, inspection };

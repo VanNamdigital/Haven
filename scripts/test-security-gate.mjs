@@ -74,6 +74,13 @@ const boundImage = { source: { target: { config: configBytes.toString('base64'),
 const boundSbom = { metadata: { component: { version: boundImage.source.target.manifestDigest } } };
 assertScanImageIdentity(boundImage, boundSbom);
 assertScanImageIdentity(boundImage, { metadata: { component: { version: configDigest } } });
+assertScanImageIdentity(boundImage, { metadata: { component: { name: 'sha256', version: configDigest.slice(7) } } });
+const indexDigest = `sha256:${'c'.repeat(64)}`;
+const indexSbom = { metadata: { component: { name: 'sha256', version: indexDigest.slice(7) } } };
+assert.throws(() => assertScanImageIdentity(boundImage, indexSbom));
+assertScanImageIdentity(boundImage, indexSbom, indexDigest);
+assert.throws(() => assertScanImageIdentity(boundImage, indexSbom, `sha256:${'d'.repeat(64)}`));
+assert.throws(() => assertScanImageIdentity(boundImage, { metadata: { component: { name: 'tag', version: configDigest.slice(7) } } }));
 assert.throws(() => assertScanImageIdentity(boundImage, { metadata: { component: { version: 'wrong-image' } } }));
 for (const mutate of [
   target => { target.config = Buffer.from('{}').toString('base64'); },

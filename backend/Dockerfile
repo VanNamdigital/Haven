@@ -1,4 +1,4 @@
-FROM node:22.23.3-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS builder
+FROM node:22.23.5-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.base.json .npmrc ./
@@ -14,7 +14,7 @@ COPY scripts/copy-backend-assets.mjs scripts/copy-backend-assets.mjs
 COPY scripts/haven-plugin.mjs scripts/haven-plugin.mjs
 RUN npm run build -w backend
 
-FROM node:22.23.3-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runner
+FROM node:22.23.5-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS runner
 WORKDIR /app
 
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
