@@ -38,7 +38,17 @@ export function InformationPolicyEditor({
         {policy.enabled && (
           <>
             <p className="text-xs text-slate-500">
-              {t(locale, 'presetUi.workingState', presetText(locale, localization, `lifecycleStates.${policy.workingState}.name`, states.find(state => state.key === policy.workingState)?.name ?? policy.workingState))}
+              {t(
+                locale,
+                'presetUi.workingState',
+                presetText(
+                  locale,
+                  localization,
+                  `lifecycleStates.${policy.workingState}.name`,
+                  states.find((state) => state.key === policy.workingState)?.name ??
+                    policy.workingState,
+                ),
+              )}
             </p>
             <div className="flex flex-wrap gap-3">
               {states
@@ -57,7 +67,12 @@ export function InformationPolicyEditor({
                         })
                       }
                     />{' '}
-                    {presetText(locale, localization, `lifecycleStates.${state.key}.name`, state.name)}
+                    {presetText(
+                      locale,
+                      localization,
+                      `lifecycleStates.${state.key}.name`,
+                      state.name,
+                    )}
                   </label>
                 ))}
             </div>
@@ -76,9 +91,24 @@ export function InformationPolicyEditor({
               {t(locale, 'presetUi.deliveryPlanning')}
             </label>
             <label className="block">
-              <input type="checkbox" checked={policy.requireRegisteredTeams ?? false}
-                onChange={event => onChange({ ...policy, requireRegisteredTeams: event.target.checked })} />{' '}
-              Yêu cầu nhóm dự án đã đăng ký khi phát hành và lập kế hoạch giao nộp
+              <input
+                type="checkbox"
+                checked={policy.requireRegisteredTeams ?? false}
+                onChange={(event) =>
+                  onChange({ ...policy, requireRegisteredTeams: event.target.checked })
+                }
+              />{' '}
+              {t('cdeFlow.registeredTeams')}
+            </label>
+            <label className="block">
+              <input
+                type="checkbox"
+                checked={policy.restrictWipToTaskTeam ?? false}
+                onChange={(event) =>
+                  onChange({ ...policy, restrictWipToTaskTeam: event.target.checked })
+                }
+              />{' '}
+              {t('cdeFlow.restrictWip')}
             </label>
             <label className="block">
               <input
@@ -89,9 +119,7 @@ export function InformationPolicyEditor({
               />{' '}
               {t(locale, 'presetUi.handover')}
             </label>
-            <p className="text-xs text-slate-500">
-              {t(locale, 'presetUi.handoverHint')}
-            </p>
+            <p className="text-xs text-slate-500">{t(locale, 'presetUi.handoverHint')}</p>
           </>
         )}
       </div>

@@ -1,5 +1,30 @@
 # Haven CE — hướng dẫn MVP CDE dự án xây dựng
 
+## Bản 2.1: CDE cho nhiều tổ chức
+
+Chọn **v2.1.0** cho dự án mới. Mỗi bên có tổ chức, nhóm và tài khoản riêng trong
+cùng workspace dự án. Khi thêm tổ chức, chọn trách nhiệm quản lý thông tin:
+
+- **Bên giao nhiệm vụ / appointing party**: đại diện chấp nhận thông tin.
+- **Bên được giao nhiệm vụ chủ trì / lead appointed party**: đại diện cho phép phát hành.
+- **Bên được giao nhiệm vụ / appointed party**: nhóm tư vấn/nhà thầu tạo lập thông tin.
+
+Đây là trách nhiệm theo phân công dự án; một tư vấn hoặc nhà thầu có thể là bên
+chủ trì tùy nhiệm vụ, không suy từ tên tổ chức. Tạo nhóm cho cả bên giao nhiệm vụ
+và bên chủ trì rồi thêm người có quyền manager/owner phù hợp. Người kiểm tra chia
+sẻ thuộc nhóm `task_team` của hồ sơ. Người gửi và tác giả không tự duyệt.
+
+WIP v2.1 giới hạn cho tác giả/nhóm tạo lập và owner/workspace admin, kể cả khi
+bên khác có quyền manager trong workspace. Sau Shared, quyền truy cập workspace
+vẫn áp dụng. Hoàn thành lần lượt kiểm tra chia sẻ → cho phép của bên chủ trì →
+chấp nhận của bên giao nhiệm vụ trước Published. Quyền/roster thay đổi được kiểm
+tra lại khi duyệt và ủy quyền. Xem [đối chiếu tiêu chuẩn](CDE_STANDARDS_TRACEABILITY.md).
+
+Hai gói tải/import: [ISO 19650 v2.1](presets/iso-19650-cde-v2.1.0.json) và
+[TCVN 14177 v2.1](presets/vn-construction-cde-v2.1.0.json). Seed đã có sẵn trong
+bản cài mới, không cần import lại. Giữ các phần v2.0 bên dưới để tra cứu dự án cũ;
+migration không tự thay snapshot đang dùng.
+
 ## Phạm vi và mẫu dự án
 
 Haven CE giữ nguyên React, NestJS, PostgreSQL, MinIO, Keycloak và phân lớp hiện có. Tính năng CDE nằm ở lớp thông tin/quy trình/preset; Drive Core tiếp tục chịu trách nhiệm lưu trữ và quyền truy cập.

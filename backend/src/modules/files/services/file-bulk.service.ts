@@ -108,6 +108,7 @@ export class FileBulkService {
           : null;
   
       const processFile = async (fileId: string): Promise<void> => {
+        if (!await this.workspaceAccessService.hasEffectivePermissions(actor.id, body.workspaceId, requiredPermissions, { type: ShareResourceType.FILE, id: fileId })) throw new ForbiddenException({ errorCode: 'PERMISSION_DENIED', message: 'You cannot access this file.' });
         if (body.operation === BulkFileOperation.DELETE) {
           await this.lifecycle.softDelete(actor, body.workspaceId, fileId, context);
           succeeded.push({ fileId });

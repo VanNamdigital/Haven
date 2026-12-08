@@ -523,7 +523,7 @@ export function FileManager({
       const edge = workspacePreset?.lifecycleTransitions.find(item => item.from === fromState && item.to === toState);
       let reason: string | undefined;
       if (edge?.guards?.some(guard => guard.type === 'reason_required')) {
-        const values = await dialog.prompt({ title: 'Mở lại hồ sơ để hiệu chỉnh', fields: [{ name: 'reason', label: 'Lý do', type: 'textarea', required: true }] });
+        const values = await dialog.prompt({ title: t('cdeFlow.reopenTitle'), fields: [{ name: 'reason', label: t('cdeFlow.reason'), type: 'textarea', required: true }] });
         if (!values) return; reason = values.reason;
       }
       const response = await api.post(`/files/${file.id}/lifecycle/transition`, {
@@ -533,9 +533,13 @@ export function FileManager({
       });
       const result = (response.data?.data ?? response.data) as {
         allowed: boolean;
-        violations: Array<{ message: string }>;
+        violations: Array<{ message: string; code?: string }>;
       };
       if (!result.allowed) {
+        if (result.violations.some(violation => violation.code === 'APPROVAL_INCOMPLETE')) {
+          showToast({ tone: 'info', title: t('cdeFlow.approvalPending'), message: file.name });
+          return;
+        }
         const message = result.violations.map((violation) => violation.message).join(' ')
           || t(locale, 'files.lifecycleTransitionFailed');
         setActionError(message);

@@ -63,7 +63,12 @@ export function ApprovalWorkflowsEditor({
               <input
                 className="dms-input min-w-64 flex-1"
                 data-testid={`workflow-name-${wf.key}`}
-                value={presetText(locale, localization, `approvalWorkflows.${wf.key}.name`, wf.name)}
+                value={presetText(
+                  locale,
+                  localization,
+                  `approvalWorkflows.${wf.key}.name`,
+                  wf.name,
+                )}
                 onChange={(e) => {
                   const next = [...value];
                   next[index] = { ...wf, name: e.target.value };
@@ -124,7 +129,12 @@ export function ApprovalWorkflowsEditor({
                   <input
                     className="dms-input min-w-64 flex-1"
                     data-testid={`step-name-${step.key}`}
-                    value={presetText(locale, localization, `approvalWorkflows.${wf.key}.steps.${step.key}.name`, step.name)}
+                    value={presetText(
+                      locale,
+                      localization,
+                      `approvalWorkflows.${wf.key}.steps.${step.key}.name`,
+                      step.name,
+                    )}
                     onChange={(e) => {
                       const next = [...value];
                       const steps = [...wf.steps];
@@ -240,6 +250,62 @@ export function ApprovalWorkflowsEditor({
                       }}
                     />{' '}
                     {t(locale, 'cde.allowDelegate')}
+                  </label>
+                  <label className="text-xs">
+                    {t('cdeFlow.informationRole')}
+                    <select
+                      className="dms-input"
+                      value={step.approverInformationRoles?.join(',') ?? ''}
+                      onChange={(event) => {
+                        const steps = [...wf.steps];
+                        steps[stepIndex] = {
+                          ...step,
+                          approverInformationRoles: event.target.value
+                            ? (event.target.value.split(
+                                ',',
+                              ) as ApprovalStepDef['approverInformationRoles'])
+                            : undefined,
+                        };
+                        const next = [...value];
+                        next[index] = { ...wf, steps };
+                        onChange(next);
+                      }}
+                    >
+                      <option value="">{t('cdeFlow.anyParty')}</option>
+                      <option value="APPOINTING_PARTY">{t('cdeFlow.partyAppointing')}</option>
+                      <option value="LEAD_APPOINTED_PARTY">{t('cdeFlow.partyLead')}</option>
+                      <option value="APPOINTED_PARTY">{t('cdeFlow.partyAppointed')}</option>
+                      {step.approverInformationRoles &&
+                        step.approverInformationRoles.length > 1 && (
+                          <option value={step.approverInformationRoles.join(',')}>
+                            {step.approverInformationRoles
+                              .map((role) =>
+                                t(
+                                  role === 'APPOINTING_PARTY'
+                                    ? 'cdeFlow.partyAppointing'
+                                    : role === 'LEAD_APPOINTED_PARTY'
+                                      ? 'cdeFlow.partyLead'
+                                      : 'cdeFlow.partyAppointed',
+                                ),
+                              )
+                              .join(' / ')}
+                          </option>
+                        )}
+                    </select>
+                  </label>
+                  <label className="text-xs">
+                    <input
+                      type="checkbox"
+                      checked={step.restrictToTaskTeam ?? false}
+                      onChange={(event) => {
+                        const steps = [...wf.steps];
+                        steps[stepIndex] = { ...step, restrictToTaskTeam: event.target.checked };
+                        const next = [...value];
+                        next[index] = { ...wf, steps };
+                        onChange(next);
+                      }}
+                    />{' '}
+                    {t('cdeFlow.sameTaskTeam')}
                   </label>
                   {step.eSignRequired ? (
                     <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] text-indigo-700">

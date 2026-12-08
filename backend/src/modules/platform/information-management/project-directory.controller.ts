@@ -5,6 +5,7 @@ import {
   ArrayUnique,
   IsArray,
   IsBoolean,
+  IsIn,
   ValidateIf,
   IsString,
   IsUUID,
@@ -15,8 +16,10 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { Permission, RequirePermissions } from '@common/decorators/permissions.decorator';
 import { RequireCapability } from '@common/decorators/capability.decorator';
 import { ProjectDirectoryService } from './project-directory.service';
+import { INFORMATION_ROLES, type InformationRole } from '../presets/preset-contract-validation';
 
 class OrganizationDto {
+  @ValidateIf((_object, value) => value !== undefined) @IsIn(INFORMATION_ROLES) informationRole?: InformationRole;
   @IsString() @Length(1, 64) @Matches(/^[A-Za-z0-9_.-]+$/) code!: string;
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -40,6 +43,7 @@ class TeamDto {
   discipline!: string;
 }
 class OrganizationPatchDto {
+  @ValidateIf((_object, value) => value !== undefined) @IsIn(INFORMATION_ROLES) informationRole?: InformationRole;
   @ValidateIf((_object, value) => value !== undefined)
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()

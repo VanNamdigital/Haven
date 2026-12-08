@@ -21,6 +21,7 @@ import { WorkspaceAccessService } from '@modules/workspaces/workspace-access.ser
 import { Permission } from '@common/decorators/permissions.decorator';
 import { WorkspaceMemberEntity } from '@entities/workspace-member.entity';
 import { snapshotHash } from '../information-management/information-snapshot';
+import { assertPartyReviewer, eligiblePartyReviewers } from './approval-participants';
 type ApprovalStartInput = {
   workspaceId: string;
   workflowKey: string;
@@ -102,6 +103,7 @@ export class ApprovalExecutorService {
       throw new BadRequestException('Approval requires at least one step.');
     for (const step of input.definition.steps) {
       const users = [...new Set(step.approverUserIds ?? [])];
+      for (const userId of users) await assertPartyReviewer(manager, input.workspaceId, step, input.resourceSnapshot ?? null, userId);
       if (
         !Number.isInteger(step.requiredApprovals ?? 1) ||
         (step.requiredApprovals ?? 1) < 1 ||
@@ -275,6 +277,7 @@ export class ApprovalExecutorService {
 
     const def = instance.definitionSnapshot;
     const stepDef = def.steps?.find((s) => s.key === step.stepKey);
+    await assertPartyReviewer(manager, instance.workspaceId, stepDef, instance.resourceSnapshot, input.approverUserId);
     if (input.decision === 'APPROVED' && stepDef?.eSignRequired) {
       const envelope = step.eSignEnvelopeId
         ? await this.esign.refreshStatus(step.eSignEnvelopeId)
@@ -425,6 +428,7 @@ export class ApprovalExecutorService {
       )
         throw new ForbiddenException('Self approval is prohibited.');
       const others = await steps.find({ where: { workflowInstanceId: instance.id } });
+      await assertPartyReviewer(manager, instance.workspaceId, instance.definitionSnapshot.steps.find(item => item.key === step.stepKey), instance.resourceSnapshot, input.userId);
       if (
         others.some(
           (row) =>
@@ -467,12 +471,17 @@ export class ApprovalExecutorService {
       where: { workflowInstanceId: instanceId, approverUserId: actorId, status: 'IN_PROGRESS' },
     });
     if (!assignments.length) throw new ForbiddenException();
+    const eligibleSets = await Promise.all(assignments.map(async assignment => {
+      const definition = instance.definitionSnapshot.steps.find(step => step.key === assignment.stepKey);
+      return definition ? eligiblePartyReviewers(this.dataSource!.manager, instance.workspaceId, definition, instance.resourceSnapshot) : new Set<string>();
+    }));
     const members = await this.dataSource
       .getRepository(WorkspaceMemberEntity)
       .find({ where: { workspaceId: instance.workspaceId }, relations: ['user'] });
     const candidates = (
       await Promise.all(
         members.map(async (member) =>
+          eligibleSets.some(eligible => !eligible || eligible.has(member.userId)) &&
           (!instance.definitionSnapshot.preventSelfApproval ||
             ![instance.startedBy, instance.resourceSnapshot?.authorId].includes(member.userId)) &&
           (await this.access!.hasEffectivePermissions(member.userId, instance.workspaceId, [

@@ -9,6 +9,7 @@ type Organization = {
   code: string;
   name: string;
   projectRole: string;
+  informationRole?: 'APPOINTING_PARTY' | 'LEAD_APPOINTED_PARTY' | 'APPOINTED_PARTY' | null;
   isActive: boolean;
 };
 export type ProjectTeam = {
@@ -40,7 +41,7 @@ export function ProjectDirectoryPanel({
   onChange: () => Promise<void>;
 }) {
   const dialog = useDialog();
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -62,15 +63,41 @@ export function ProjectDirectoryPanel({
   const organization = (row?: Organization) =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: row ? 'Cập nhật tổ chức dự án' : 'Thêm tổ chức tham gia',
+        title: row
+          ? t('cdeFlow.editProjectOrganization')
+          : t('cdeFlow.addParticipatingOrganization'),
         fields: [
+          {
+            name: 'informationRole',
+            label: t('cdeFlow.informationRole'),
+            type: 'select',
+            required: true,
+            defaultValue: row?.informationRole ?? '',
+            options: [
+              { value: '', label: t('cdeFlow.unassignedRole') },
+              { value: 'APPOINTING_PARTY', label: t('cdeFlow.partyAppointing') },
+              { value: 'LEAD_APPOINTED_PARTY', label: t('cdeFlow.partyLead') },
+              { value: 'APPOINTED_PARTY', label: t('cdeFlow.partyAppointed') },
+            ],
+          },
           ...(!row
-            ? [{ name: 'code', label: 'Mã tổ chức (chữ, số, gạch nối)', required: true }]
+            ? [
+                {
+                  name: 'code',
+                  label: t('cdeFlow.organizationCodeLettersDigitsHyphens'),
+                  required: true,
+                },
+              ]
             : []),
-          { name: 'name', label: 'Tên tổ chức', defaultValue: row?.name, required: true },
+          {
+            name: 'name',
+            label: t('cdeFlow.organizationName'),
+            defaultValue: row?.name,
+            required: true,
+          },
           {
             name: 'projectRole',
-            label: 'Vai trò trong dự án (chủ đầu tư, tư vấn, nhà thầu...)',
+            label: t('cdeFlow.projectRoleClientConsultantContractor'),
             defaultValue: row?.projectRole,
             required: true,
           },
@@ -84,13 +111,13 @@ export function ProjectDirectoryPanel({
   const team = (row?: ProjectTeam) =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: row ? 'Cập nhật nhóm bộ môn' : 'Thêm nhóm bộ môn',
+        title: row ? t('cdeFlow.editTaskTeam') : t('cdeFlow.addTaskTeam'),
         fields: [
           ...(!row
             ? [
                 {
                   name: 'organizationId',
-                  label: 'Tổ chức phụ trách',
+                  label: t('cdeFlow.responsibleOrganization'),
                   type: 'select' as const,
                   required: true,
                   options: data.organizations
@@ -99,13 +126,18 @@ export function ProjectDirectoryPanel({
                 },
                 {
                   name: 'code',
-                  label: 'Mã nhóm (dùng trong task_team và kế hoạch giao nộp)',
+                  label: t('cdeFlow.teamCodeUsedInTaskteamAndDeliveryPlans'),
                   required: true,
                 },
               ]
             : []),
-          { name: 'name', label: 'Tên nhóm', defaultValue: row?.name, required: true },
-          { name: 'discipline', label: 'Bộ môn', defaultValue: row?.discipline, required: true },
+          { name: 'name', label: t('cdeFlow.teamName'), defaultValue: row?.name, required: true },
+          {
+            name: 'discipline',
+            label: t('cdeFlow.discipline'),
+            defaultValue: row?.discipline,
+            required: true,
+          },
         ],
       });
       if (fields) {
@@ -116,11 +148,10 @@ export function ProjectDirectoryPanel({
   return (
     <details className="dms-panel p-4" open data-testid="project-directory">
       <summary className="cursor-pointer text-base font-semibold text-slate-900">
-        Tổ chức & nhóm bộ môn của dự án
+        {t('cdeFlow.projectOrganizationsAndTaskTeams')}
       </summary>
       <p className="mt-2 text-sm text-slate-600">
-        Đăng ký đơn vị tham gia và nhóm chịu trách nhiệm tạo lập thông tin. Vai trò truy cập của
-        từng người được quản lý trong Thành viên dự án; thêm vào nhóm không tự cấp thêm quyền.
+        {t('cdeFlow.registerOrganizationsAndTeamsResponsibleForProducingInformationManage')}
       </p>
       {error && (
         <p role="alert" className="mt-3 rounded bg-red-50 p-3 text-sm text-red-800">
@@ -128,22 +159,22 @@ export function ProjectDirectoryPanel({
         </p>
       )}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="min-w-0" aria-label="Tổ chức dự án">
+        <section className="min-w-0" aria-label={t('cdeFlow.projectOrganizations')}>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h4 className="font-semibold">Tổ chức tham gia</h4>
+            <h4 className="font-semibold">{t('cdeFlow.participatingOrganizations')}</h4>
             {canManage && (
               <button
                 className="dms-button-secondary"
                 disabled={busy}
                 onClick={() => void organization()}
               >
-                Thêm tổ chức
+                {t('cdeFlow.addOrganization')}
               </button>
             )}
           </div>
           {!data.organizations.length && (
             <p className="text-sm text-slate-500">
-              Chưa có tổ chức. Thêm đơn vị trước khi tạo nhóm bộ môn.
+              {t('cdeFlow.noOrganizationsYetAddOneBeforeCreatingTaskTeams')}
             </p>
           )}
           <ul className="space-y-2">
@@ -154,7 +185,18 @@ export function ProjectDirectoryPanel({
                 </p>
                 <p>
                   {row.projectRole}
-                  {!row.isActive && ' · Ngừng tham gia'}
+                  {!row.isActive && t('cdeFlow.inactive')}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  {t(
+                    row.informationRole === 'APPOINTING_PARTY'
+                      ? 'cdeFlow.partyAppointing'
+                      : row.informationRole === 'LEAD_APPOINTED_PARTY'
+                        ? 'cdeFlow.partyLead'
+                        : row.informationRole === 'APPOINTED_PARTY'
+                          ? 'cdeFlow.partyAppointed'
+                          : 'cdeFlow.unassignedRole',
+                  )}
                 </p>
                 {canManage && (
                   <div className="mt-2 flex flex-wrap gap-3">
@@ -163,7 +205,7 @@ export function ProjectDirectoryPanel({
                       disabled={busy}
                       onClick={() => void organization(row)}
                     >
-                      Sửa tổ chức {row.code}
+                      {t('cdeFlow.editOrganization')} {row.code}
                     </button>
                     <button
                       className="dms-link-button"
@@ -176,7 +218,9 @@ export function ProjectDirectoryPanel({
                         })
                       }
                     >
-                      {row.isActive ? 'Ngừng tham gia' : 'Kích hoạt lại'}
+                      {row.isActive
+                        ? t('cdeFlow.deactivateParticipation')
+                        : t('cdeFlow.reactivate')}
                     </button>
                   </div>
                 )}
@@ -184,22 +228,22 @@ export function ProjectDirectoryPanel({
             ))}
           </ul>
         </section>
-        <section className="min-w-0" aria-label="Nhóm bộ môn">
+        <section className="min-w-0" aria-label={t('cdeFlow.taskTeams')}>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h4 className="font-semibold">Nhóm tạo lập thông tin</h4>
+            <h4 className="font-semibold">{t('cdeFlow.informationProductionTeam')}</h4>
             {canManage && (
               <button
                 className="dms-button-secondary"
                 disabled={busy || !data.organizations.some((org) => org.isActive)}
                 onClick={() => void team()}
               >
-                Thêm nhóm bộ môn
+                {t('cdeFlow.addTaskTeam')}
               </button>
             )}
           </div>
           {!data.teams.length && (
             <p className="text-sm text-slate-500">
-              Chưa có nhóm. Mã nhóm liên kết hồ sơ với TIDP / MIDP.
+              {t('cdeFlow.noTaskTeamsYetTeamCodesLinkDeliverablesTo')}
             </p>
           )}
           <ul className="space-y-2">
@@ -211,7 +255,7 @@ export function ProjectDirectoryPanel({
                 <p>
                   {row.discipline} ·{' '}
                   {data.organizations.find((org) => org.id === row.organizationId)?.code}
-                  {!row.isActive && ' · Ngừng hoạt động'}
+                  {!row.isActive && t('cdeFlow.inactive122')}
                 </p>
                 <ul className="mt-2 space-y-1 text-slate-600">
                   {row.members.map((member) => (
@@ -221,7 +265,7 @@ export function ProjectDirectoryPanel({
                   ))}
                 </ul>
                 {!row.members.length && (
-                  <p className="mt-2 text-slate-500">Chưa phân công thành viên.</p>
+                  <p className="mt-2 text-slate-500">{t('cdeFlow.noMembersAssignedYet')}</p>
                 )}
                 {canManage && (
                   <div className="mt-2 flex flex-wrap gap-3">
@@ -230,7 +274,7 @@ export function ProjectDirectoryPanel({
                       disabled={busy}
                       onClick={() => void team(row)}
                     >
-                      Sửa nhóm {row.code}
+                      {t('cdeFlow.editTeam')} {row.code}
                     </button>
                     <button
                       className="dms-link-button"
@@ -244,7 +288,7 @@ export function ProjectDirectoryPanel({
                         setSelected(row.members.map((member) => member.userId));
                       }}
                     >
-                      Phân công thành viên {row.code}
+                      {t('cdeFlow.assignMembers')} {row.code}
                     </button>
                     <button
                       className="dms-link-button"
@@ -255,14 +299,18 @@ export function ProjectDirectoryPanel({
                         })
                       }
                     >
-                      {row.isActive ? 'Ngừng hoạt động' : 'Kích hoạt lại'}
+                      {row.isActive ? t('cdeFlow.deactivate') : t('cdeFlow.reactivate')}
                     </button>
                   </div>
                 )}
                 {editing === row.id && (
                   <fieldset className="mt-3 space-y-2 rounded bg-slate-50 p-3">
-                    <legend className="font-semibold">Thành viên nhóm {row.code}</legend>
-                    {!members.length && <p>Mời thành viên vào dự án trước khi phân công nhóm.</p>}
+                    <legend className="font-semibold">
+                      {t('cdeFlow.teamMembers')} {row.code}
+                    </legend>
+                    {!members.length && (
+                      <p>{t('cdeFlow.invitePeopleToTheProjectBeforeAssigningTeams')}</p>
+                    )}
                     {members.map((member) => (
                       <label key={member.userId} className="flex items-center gap-2">
                         <input
@@ -292,14 +340,14 @@ export function ProjectDirectoryPanel({
                           })
                         }
                       >
-                        Lưu phân công
+                        {t('cdeFlow.saveAssignments')}
                       </button>
                       <button
                         className="dms-button-secondary"
                         disabled={busy}
                         onClick={() => setEditing(null)}
                       >
-                        Hủy
+                        {t('cdeFlow.cancel')}
                       </button>
                     </div>
                   </fieldset>

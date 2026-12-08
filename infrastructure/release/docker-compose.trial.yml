@@ -1,0 +1,25 @@
+# Local trial only. Layer after docker-compose.yml and docker-compose.dev.yml.
+# Every built service is replaced with an image; --no-build must work on a clean clone.
+services:
+  minio:
+    build: !reset null
+    image: ghcr.io/vannamdigital/haven-minio:${HAVEN_TRIAL_IMAGE_TAG:-trial}
+  migrate:
+    build: !reset null
+    image: ghcr.io/vannamdigital/haven-api:${HAVEN_TRIAL_IMAGE_TAG:-trial}
+  worker:
+    build: !reset null
+    image: ghcr.io/vannamdigital/haven-worker:${HAVEN_TRIAL_IMAGE_TAG:-trial}
+  frontend:
+    build: !reset null
+    image: ghcr.io/vannamdigital/haven-frontend:${HAVEN_TRIAL_IMAGE_TAG:-trial}
+  keycloak:
+    environment:
+      HAVEN_FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-5180}
+      HAVEN_FRONTEND_LOOPBACK_ORIGIN: http://127.0.0.1:${FRONTEND_PORT:-5180}
+  api:
+    build: !reset null
+    image: ghcr.io/vannamdigital/haven-api:${HAVEN_TRIAL_IMAGE_TAG:-trial}
+    environment:
+      WEB_PUBLIC_URL: http://localhost:${FRONTEND_PORT:-5180}
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-5180},http://127.0.0.1:${FRONTEND_PORT:-5180}

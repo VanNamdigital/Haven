@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
+import { FILE_POLICY_PORT, type FilePolicyPort } from '@platform/ports';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import {
@@ -23,6 +24,7 @@ export class FileQueryService {
     private readonly versionRepository: Repository<FileVersionEntity>,
     @InjectRepository(FileMetadataEntity)
     private readonly metadataRepository: Repository<FileMetadataEntity>,
+    @Optional() @Inject(FILE_POLICY_PORT) private readonly filePolicy?: FilePolicyPort,
   ) {}
 
   async getWorkspace(workspaceId: string): Promise<WorkspaceEntity> {
@@ -170,13 +172,20 @@ export class FileQueryService {
   async listByFolder(
       workspaceId: string,
       folderId: string,
-      options?: { take?: number; skip?: number },
+      options?: { take?: number; skip?: number; actorId?: string },
     ): Promise<{ items: FileListItem[]; total: number }> {
       await this.getFolder(workspaceId, folderId);
       const requestedTake = Number(options?.take ?? 200);
       const requestedSkip = Number(options?.skip ?? 0);
       const take = Math.min(Math.max(Number.isFinite(requestedTake) ? requestedTake : 200, 1), 1000);
       const skip = Math.max(Number.isFinite(requestedSkip) ? requestedSkip : 0, 0);
+      if (this.filePolicy?.visibilityCondition) {
+        const [items, total] = await this.fileRepository.createQueryBuilder('file')
+          .where('file.workspace_id=:workspaceId AND file.folder_id=:folderId AND file.is_deleted=false', { workspaceId, folderId })
+          .andWhere(this.filePolicy.visibilityCondition('file', ':policyActor'), { policyActor: options?.actorId ?? null })
+          .orderBy('file.name', 'ASC').take(take).skip(skip).getManyAndCount();
+        return { items: await this.attachCurrentVersionNumbers(items), total };
+      }
       const [items, total] = await this.fileRepository.findAndCount({
         where: {
           workspaceId,
@@ -194,10 +203,17 @@ export class FileQueryService {
   
   async listTrash(
       workspaceId: string,
-      options?: { take?: number; skip?: number },
+      options?: { take?: number; skip?: number; actorId?: string },
     ): Promise<{ items: FileListItem[]; total: number }> {
       const take = Math.min(options?.take ?? 200, 1000);
       const skip = options?.skip ?? 0;
+      if (this.filePolicy?.visibilityCondition) {
+        const [items, total] = await this.fileRepository.createQueryBuilder('file')
+          .where('file.workspace_id=:workspaceId AND file.is_deleted=true', { workspaceId })
+          .andWhere(this.filePolicy.visibilityCondition('file', ':policyActor'), { policyActor: options?.actorId ?? null })
+          .orderBy('file.deleted_at', 'DESC').take(take).skip(skip).getManyAndCount();
+        return { items: await this.attachCurrentVersionNumbers(items), total };
+      }
       const [items, total] = await this.fileRepository.findAndCount({
         where: {
           workspaceId,

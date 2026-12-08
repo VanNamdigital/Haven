@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -34,6 +35,8 @@ import {
   type NotificationDeliveryPort,
   OBJECT_STORAGE_PORT,
   type ObjectStoragePort,
+  FILE_POLICY_PORT,
+  type FilePolicyPort,
 } from '@platform/ports';
 import { CreatePublicLinkDto, CreateShareDto, PublicAccessDto, UpdateShareDto } from './dto-shares';
 import { buildPublicDownloadUrl as formatPublicDownloadUrl, buildPublicShareUrl } from './public-share-url';
@@ -70,6 +73,7 @@ export class SharesService {
     @Inject(OBJECT_STORAGE_PORT) private readonly storageService: ObjectStoragePort,
     private readonly configService: ConfigService,
     private readonly delivery: PdfDeliveryService,
+    @Optional() @Inject(FILE_POLICY_PORT) private readonly filePolicy?: FilePolicyPort,
   ) {}
 
   private mapRoleToShareMax(role: string): SharePermission {
@@ -185,6 +189,7 @@ export class SharesService {
         });
       }
       this.assertFileCleanForSharing(file, 'share');
+      if (this.filePolicy?.canAccess && !await this.filePolicy.canAccess(file.id, file.workspaceId, grantedTo.userId)) throw new ForbiddenException({ errorCode: 'CDE_WIP_RESTRICTED', message: 'Share information through the CDE lifecycle before sending it to another party.' });
       this.assertFileAllowedByPolicy(file, policy);
     } else if (body.resourceType === ShareResourceType.FOLDER) {
       const folder = await this.folderRepository.findOne({
@@ -399,7 +404,8 @@ export class SharesService {
     });
 
     const activeShares = shares.filter((share) => !share.expiresAt || share.expiresAt.getTime() > Date.now());
-    return this.attachSharedResources(activeShares);
+    const visibleShares = this.filePolicy?.canAccess ? (await Promise.all(activeShares.map(async share => share.resourceType !== ShareResourceType.FILE || await this.filePolicy!.canAccess!(share.resourceId, share.workspaceId, userId) ? share : null))).filter((share): share is ShareEntity => share !== null) : activeShares;
+    return this.attachSharedResources(visibleShares);
   }
 
   async listByUser(
@@ -580,6 +586,7 @@ export class SharesService {
       });
     }
     this.assertFileCleanForSharing(file, 'public_link');
+    if (this.filePolicy?.canAccess && !await this.filePolicy.canAccess(file.id, file.workspaceId)) throw new ForbiddenException({ errorCode: 'CDE_WIP_RESTRICTED', message: 'Work in progress cannot be published through a public link.' });
     const policy = await this.getSharingPolicy(body.workspaceId);
     this.assertPublicLinkAllowed(body, file, policy);
 
@@ -725,6 +732,7 @@ export class SharesService {
       });
     }
     this.assertFileCleanForSharing(file, 'public_download');
+    if (this.filePolicy?.canAccess && !await this.filePolicy.canAccess(file.id, file.workspaceId)) throw new ForbiddenException({ errorCode: 'CDE_WIP_RESTRICTED', message: 'Work in progress cannot be accessed through public links.' });
     this.assertFileAllowedByPolicy(file, policy);
 
     const version = await this.versionRepository.findOne({

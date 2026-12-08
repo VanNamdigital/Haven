@@ -18,8 +18,9 @@ import { Permission } from '@common/decorators/permissions.decorator';
 import { WorkspaceAccessService } from '@modules/workspaces/workspace-access.service';
 import { AUDIT_SINK, type AuditSink } from '@platform/ports';
 import { PresetEngineResolver } from '../presets/preset-engine-resolver.service';
+import type { InformationRole } from '../presets/preset-contract-validation';
 
-export type OrganizationInput = { code: string; name: string; projectRole: string };
+export type OrganizationInput = { code: string; name: string; projectRole: string; informationRole?: InformationRole };
 export type TeamInput = { organizationId: string; code: string; name: string; discipline: string };
 
 @Injectable()
@@ -62,6 +63,7 @@ export class ProjectDirectoryService {
           'code',
           'name',
           'projectRole',
+          'informationRole',
           'organizationId',
           'discipline',
           'isActive',
@@ -125,6 +127,7 @@ export class ProjectDirectoryService {
           code,
           name: input.name.trim(),
           projectRole: input.projectRole.trim(),
+          informationRole: input.informationRole ?? null,
         }),
       );
     });
@@ -133,7 +136,7 @@ export class ProjectDirectoryService {
     workspaceId: string,
     actorId: string,
     id: string,
-    patch: { name?: string; projectRole?: string; isActive?: boolean },
+    patch: { name?: string; projectRole?: string; informationRole?: InformationRole; isActive?: boolean },
   ) {
     return this.mutation(workspaceId, actorId, 'project.organization.update', async (manager) => {
       const repo = manager.getRepository(ProjectOrganizationEntity);

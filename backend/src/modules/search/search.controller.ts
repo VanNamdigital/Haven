@@ -3,6 +3,7 @@ import { Permission, RequirePermissions } from '@common/decorators/permissions.d
 import { RequireCapability } from '@common/decorators/capability.decorator';
 import { SearchQueryDto } from './dto-search';
 import { SearchService } from './search.service';
+import { CurrentUser } from '@common/decorators/current-user.decorator';
 
 @Controller('search/legacy')
 @RequireCapability('search')
@@ -11,22 +12,23 @@ export class SearchController {
 
   @Get()
   @RequirePermissions(Permission.VIEW)
-  async search(@Query() query: SearchQueryDto): Promise<unknown> {
-    return this.searchService.search(query);
+  async search(@Query() query: SearchQueryDto, @CurrentUser() actor: { id: string }): Promise<unknown> {
+    return this.searchService.search(query, actor.id);
   }
 
   @Get('suggest')
   @RequirePermissions(Permission.VIEW)
   async suggest(
+    @CurrentUser() actor: { id: string },
     @Query('workspaceId') workspaceId: string,
     @Query('q') q: string,
   ): Promise<unknown> {
-    return this.searchService.suggest(workspaceId, q);
+    return this.searchService.suggest(workspaceId, q, actor.id);
   }
 
   @Get('items')
   @RequirePermissions(Permission.VIEW)
-  async searchItems(@Query() query: SearchQueryDto): Promise<unknown> {
-    return this.searchService.search(query);
+  async searchItems(@Query() query: SearchQueryDto, @CurrentUser() actor: { id: string }): Promise<unknown> {
+    return this.searchService.search(query, actor.id);
   }
 }

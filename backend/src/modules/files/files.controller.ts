@@ -308,6 +308,7 @@ export class FilesController {
   @Get('workspace/:workspaceId/folder/:folderId')
   @RequirePermissions(Permission.VIEW)
   async listFolder(
+    @CurrentUser() actor: { id: string },
     @Param('workspaceId') workspaceId: string,
     @Param('folderId') folderId: string,
     @Query('take') take?: string,
@@ -316,6 +317,7 @@ export class FilesController {
     const parsedTake = take ? Number(take) : undefined;
     const parsedSkip = skip ? Number(skip) : undefined;
     return this.filesService.listByFolder(workspaceId, folderId, {
+      actorId: actor.id,
       take: Number.isFinite(parsedTake) ? parsedTake : undefined,
       skip: Number.isFinite(parsedSkip) ? parsedSkip : undefined,
     });
@@ -665,8 +667,8 @@ export class FilesController {
 
   @Get('workspace/:workspaceId/trash')
   @RequirePermissions(Permission.VIEW)
-  async trash(@Param('workspaceId') workspaceId: string): Promise<unknown> {
-    return this.filesService.listTrash(workspaceId);
+  async trash(@Param('workspaceId') workspaceId: string, @CurrentUser() actor: { id: string }): Promise<unknown> {
+    return this.filesService.listTrash(workspaceId, { actorId: actor.id });
   }
 
   @Get('workspace/:workspaceId/trash/purge-preview')

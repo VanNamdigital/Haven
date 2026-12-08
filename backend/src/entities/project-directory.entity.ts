@@ -7,6 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import type { InformationRole } from '@modules/platform/presets/preset-contract-validation';
 
 @Entity('project_organizations')
 @Unique(['workspaceId', 'code'])
@@ -16,6 +17,7 @@ export class ProjectOrganizationEntity {
   @Column({ length: 64 }) code!: string;
   @Column({ length: 255 }) name!: string;
   @Column({ name: 'project_role', length: 128 }) projectRole!: string;
+  @Column({ name: 'information_role', type: 'varchar', length: 32, nullable: true }) informationRole!: InformationRole | null;
   @Column({ name: 'is_active', default: true }) isActive!: boolean;
   @CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
   @UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;

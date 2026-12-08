@@ -93,7 +93,7 @@ export class FilesService {
   listByFolder(
     workspaceId: string,
     folderId: string,
-    options?: { take?: number; skip?: number },
+    options?: { take?: number; skip?: number; actorId?: string },
   ): Promise<{ items: FileListItem[]; total: number }> {
     return this.query.listByFolder(workspaceId, folderId, options);
   }
@@ -456,7 +456,7 @@ export class FilesService {
 
   listTrash(
     workspaceId: string,
-    options?: { take?: number; skip?: number },
+    options?: { take?: number; skip?: number; actorId?: string },
   ): Promise<{ items: FileListItem[]; total: number }> {
     return this.query.listTrash(workspaceId, options);
   }

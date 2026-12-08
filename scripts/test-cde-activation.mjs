@@ -8,6 +8,7 @@ import path from "node:path";
 import { DataSource, IsNull } from "typeorm";
 import { checkProjectDirectory } from './check-project-directory.mjs';
 import { checkCdePresentation } from './check-cde-presentation.mjs';
+import { checkMultiPartyCde } from './check-multi-party-cde.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -386,6 +387,7 @@ try {
   }
   checks.push(...await checkProjectDirectory({ owner, runtime, root, access, bindings, resolver, audit, user, other, workspace, second }));
   checks.push(...await checkCdePresentation(owner, root));
+  checks.push(...await checkMultiPartyCde({ runtime, root, bindings, resolver, user, other }));
   console.log(JSON.stringify({ passed: checks.length, checks }));
 } finally {
   if (runtime?.isInitialized) await runtime.destroy();

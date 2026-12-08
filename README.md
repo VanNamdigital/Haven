@@ -47,6 +47,28 @@ Haven CE is organized as an npm workspaces monorepo:
 
 ## MVP and local development
 
+### Chạy nhanh bản dùng thử bằng image có sẵn
+
+Xem [hướng dẫn cài local](docs/LOCAL_TRIAL.md). Chỉ cần Git + Docker/Compose,
+không cần cài npm hoặc tự build OCR/MinIO. Image hiện hỗ trợ Linux amd64.
+
+```powershell
+git clone https://github.com/VanNamdigital/Haven.git
+cd Haven
+powershell -ExecutionPolicy Bypass -File scripts/trial.ps1
+```
+
+Linux/macOS x86-64: `sh scripts/trial.sh`. Mở <http://localhost:5180>, đăng nhập
+`smoke@example.test` / `admin` trên máy riêng. Chọn preset ISO/TCVN **v2.1.0**,
+đăng ký các tổ chức/nhóm và phân công người duyệt trước khi thử phát hành.
+
+Preset v2.1 bổ sung CDE nhiều bên: WIP giới hạn trong nhóm tạo lập; kiểm tra
+chia sẻ theo nhóm; bên chủ trì cho phép phát hành; bên giao nhiệm vụ chấp nhận.
+Các biểu mẫu và hướng dẫn có Việt/Anh/Nga/Trung. Xem
+[đối chiếu flow với tiêu chuẩn và phạm vi triển khai](docs/CDE_STANDARDS_TRACEABILITY.md).
+
+### Phát triển và build từ source
+
 Haven CE serves project owners, design consultants and contractors who need to plan, review, release and hand over construction information. The verified MVP includes real Keycloak login, workspace/folder management, antivirus-gated persistent uploads/downloads, project organizations and discipline teams, permissions, comments, information requirements, TIDP/MIDP planning, independent staged approvals, immutable releases and accepted handover packages.
 
 Choose the **ISO 19650 v2** or **CDE xây dựng Việt Nam — TCVN 14177 v2** preset when creating a project. Follow the [Vietnamese CDE user guide](docs/CDE_MVP_GUIDE.md) for roles and the complete business flow. PostgreSQL and MinIO volumes hold real data; the smoke fixtures are clearly named test projects, not a storage simulation.

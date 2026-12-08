@@ -1,5 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
+import type { SupportedLocale } from '../src/lib/i18n/types';
+import { EN } from '../src/lib/i18n/locales/en';
+import { VI_VN } from '../src/lib/i18n/locales/vi-VN';
+import { RU } from '../src/lib/i18n/locales/ru';
+import { ZH_CN } from '../src/lib/i18n/locales/zh-CN';
+const TRANSLATIONS = { en: EN, 'vi-VN': VI_VN, ru: RU, 'zh-CN': ZH_CN };
+
+for (const locale of ['vi-VN', 'en', 'ru', 'zh-CN'] as const) {
+  test(`CDE responsibilities, flow guide and organization forms use ${locale}`, async ({ page }) => {
+    const writes = await setup(page, { locale });
+    const text = TRANSLATIONS[locale];
+    await expect(page.getByTestId('cde-workflow-guide')).toContainText(text['cdeFlow.sharedHint']);
+    await page.getByRole('button', { name: text['cdeFlow.addOrganization'], exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(text['cdeFlow.informationRole']).selectOption('APPOINTING_PARTY');
+    await dialog.getByLabel(text['cdeFlow.organizationCodeLettersDigitsHyphens']).fill('CLIENT');
+    await dialog.getByLabel(text['cdeFlow.organizationName'], { exact: true }).fill('Customer supplied name');
+    await dialog.getByLabel(text['cdeFlow.projectRoleClientConsultantContractor']).fill('Customer supplied role');
+    await dialog.getByRole('button', { name: text['common.save'], exact: true }).click();
+    await expect.poll(() => writes.length).toBe(1);
+    expect(writes[0].body).toMatchObject({ informationRole: 'APPOINTING_PARTY', name: 'Customer supplied name', code: 'CLIENT' });
+    await page.getByRole('tab', { name: new RegExp(text['cdeFlow.informationRequirements']) }).click();
+    await expect(page.getByText('Structural information')).toBeVisible();
+  });
+}
 
 async function setup(
   page: Page,
@@ -9,8 +34,10 @@ async function setup(
     failDecision?: boolean;
     readOnly?: boolean;
     handover?: boolean;
+    locale?: SupportedLocale;
   } = {},
 ) {
+  await page.addInitScript(locale => localStorage.setItem('dms_locale', locale), options.locale ?? 'vi-VN');
   const writes: Array<{ path: string; body: Record<string, unknown> }> = [];
   const requirement = {
     id: 'requirement',
@@ -80,6 +107,7 @@ async function setup(
         informationManagement: { enabled: options.enabled !== false, deliveryPlanning: true },
       };
     if (path.endsWith('/members')) data = [{ id: 'member', userId: 'author', name: 'Người tạo' }];
+    if (path.endsWith('/directory')) data = { organizations: [], teams: [], canManage: true };
     if (path.endsWith('/information-management'))
       data = {
         actorId: 'reviewer',
@@ -128,7 +156,7 @@ test('information acceptance sends evidence and the current optimistic version',
   await page.getByRole('button', { name: 'Nghiệm thu', exact: true }).click();
   await page.getByLabel('Nhận xét').fill('Kiểm tra đạt');
   await page.getByLabel('Bằng chứng đạt: Kiểm tra kích thước').fill('Biên bản R01');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByTestId('delivery-status-delivery')).toHaveText('Đã nghiệm thu');
   expect(writes[0]).toEqual({
     path: '/workspaces/workspace/information-management/deliverables/delivery/decide',
@@ -144,7 +172,7 @@ test('a rejected API operation remains visibly submitted', async ({ page }) => {
   await setup(page, { failDecision: true });
   await page.getByRole('button', { name: 'Trả lại', exact: true }).click();
   await page.getByLabel('Nhận xét').fill('Cần hiệu chỉnh');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Acceptance criteria are incomplete.');
   await expect(page.getByTestId('delivery-status-delivery')).toHaveText('Đã giao nộp');
 });
@@ -210,7 +238,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(813);
-    await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeInViewport();
+    await expect(dialog.getByRole('button', { name: 'Lưu', exact: true })).toBeInViewport();
     await page.screenshot({ path: `../output/ui-iso19650/approval-${width}.png` });
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);

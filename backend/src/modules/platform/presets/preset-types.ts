@@ -4,6 +4,7 @@
  */
 
 import { findPluginCatalogEntry } from '../../../generated/plugin-catalog.registry';
+import { validatePresetContract, type InformationRole } from './preset-contract-validation';
 
 export type PresetLocalization = {
   defaultLocale?: string;
@@ -108,6 +109,8 @@ export type ValidationRuleDef = {
 };
 
 export type ApprovalStepDef = {
+  approverInformationRoles?: InformationRole[];
+  restrictToTaskTeam?: boolean;
   key: string;
   name: string;
   order: number;
@@ -138,6 +141,7 @@ export type ApprovalWorkflowDef = {
 };
 
 export type InformationManagementPolicy = {
+  restrictWipToTaskTeam?: boolean;
   requireRegisteredTeams?: boolean;
   revision: number;
   enabled: boolean;
@@ -199,10 +203,25 @@ export function emptyPresetSchema(): PresetSchema {
 
 export function validatePresetSchema(schema: unknown): { ok: true; schema: PresetSchema } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  if (!schema || typeof schema !== 'object') {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
     return { ok: false, errors: ['schema must be an object'] };
   }
   const s = schema as Partial<PresetSchema>;
+  // Reject malformed untrusted JSON before inspecting nested properties.
+  for (const [path, items] of Object.entries({ uiModules: s.uiModules, metadataSchema: s.metadataSchema, validationRules: s.validationRules, approvalWorkflows: s.approvalWorkflows, states: s.lifecycleStates?.states, transitions: s.lifecycleStates?.transitions })) {
+    if (items !== undefined && (!Array.isArray(items) || items.some(item => !item || typeof item !== 'object' || Array.isArray(item)))) errors.push(`${path} must contain objects`);
+  }
+  if (errors.length) return { ok: false, errors };
+  for (const edge of s.lifecycleStates?.transitions ?? []) {
+    if (edge.guards !== undefined && (!Array.isArray(edge.guards) || edge.guards.some(guard => !guard || typeof guard !== 'object' || Array.isArray(guard)))) errors.push('Transition guards must contain objects');
+  }
+  for (const field of s.metadataSchema ?? []) {
+    if (field.config !== undefined && (!field.config || typeof field.config !== 'object' || Array.isArray(field.config))) errors.push('Metadata field config must be an object');
+  }
+  for (const rule of s.validationRules ?? []) {
+    if (rule.config !== undefined && (!rule.config || typeof rule.config !== 'object' || Array.isArray(rule.config))) errors.push('Validation rule config must be an object');
+  }
+  if (errors.length) return { ok: false, errors };
   for (const block of PRESET_SCHEMA_BLOCKS) {
     if (!(block in s)) {
       errors.push(`Missing required block: ${block}`);
@@ -280,9 +299,11 @@ export function validatePresetSchema(schema: unknown): { ok: true; schema: Prese
     const policy = s.informationManagement;
     const states = Array.isArray(s.lifecycleStates?.states) ? s.lifecycleStates.states.map(state => state.key) : [];
     if (!policy || typeof policy !== 'object' || !Number.isInteger(policy.revision) || policy.revision < 1 || typeof policy.enabled !== 'boolean'
-      || (policy.requireRegisteredTeams !== undefined && typeof policy.requireRegisteredTeams !== 'boolean') || typeof policy.deliveryPlanning !== 'boolean' || typeof policy.handover !== 'boolean' || (policy.enabled && (!states.includes(policy.workingState) || policy.workingState !== states[0]))
+      || (policy.restrictWipToTaskTeam !== undefined && typeof policy.restrictWipToTaskTeam !== 'boolean') || (policy.requireRegisteredTeams !== undefined && typeof policy.requireRegisteredTeams !== 'boolean') || typeof policy.deliveryPlanning !== 'boolean' || typeof policy.handover !== 'boolean' || (policy.enabled && (!states.includes(policy.workingState) || policy.workingState !== states[0]))
       || !Array.isArray(policy.releaseStates) || (policy.enabled && !policy.releaseStates.length) || policy.releaseStates.some(state => !states.includes(state)) || (policy.handover && !policy.deliveryPlanning)) errors.push('informationManagement policy must reference valid lifecycle states and boolean feature flags');
   }
+  if (errors.length > 0) return { ok: false, errors };
+  errors.push(...validatePresetContract(s as PresetSchema));
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, schema: s as PresetSchema };
 }

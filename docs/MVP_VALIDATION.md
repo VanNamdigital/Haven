@@ -1,5 +1,33 @@
 # MVP validation — 2026-12-07
 
+## Multi-party CDE 2.1 and local images — 2026-12-08
+
+Verified on Windows / Docker Linux containers in a new `haven-trial` project,
+with new PostgreSQL, Keycloak and MinIO volumes. All application services started
+from built images using `--no-build`; no host node_modules or source bind mounts
+are needed at runtime. The four Haven images are API (also migrations), worker,
+frontend and the checksummed-source MinIO build.
+
+| Check | Result |
+| --- | --- |
+| Backend | 92 suites / 497 tests passed |
+| Preset/CDE UI | 36 browser tests passed: four languages, canonical form values, permissions, builder, mobile widths 320–1440 px |
+| Frontend logic / shell | 18 logic tests and six viewport tests passed |
+| Database | 14 real PostgreSQL checks passed, including correct-party assignment, inactive/cross-project reviewers, WIP direct access/list totals/search hits/facets/suggestions and preservation of old snapshots |
+| Architecture | Standard-specific policy stays behind a platform port; architecture guard passed |
+| Dependencies | Full npm audit and local dependency-fork regression passed |
+| Real stack | Readiness/API, Drive login/upload/ClamAV/persistence/download, and multi-party CDE publication/acceptance/receipt/exact handover PDF bytes passed |
+
+WIP is limited to author/task team and project owner/workspace admins in 2.1.
+Both standards presets retain 2.0 snapshots and offer new 2.1 definitions. Tests
+use disposable `example.test` participants and synthetic documents; no customer
+accounts or project records are exported.
+
+The trial image workflow builds the public source, pushes commit tags, verifies
+the real stack and then promotes the `trial` channel. Registry availability and
+remote Actions results must be checked separately from these local results.
+See [installation](LOCAL_TRIAL.md) and [standards traceability and scope](CDE_STANDARDS_TRACEABILITY.md).
+
 The application was validated on Windows with Docker Linux containers, Node 22.22
 and npm 11.21. The public trial uses the existing React/NestJS/PostgreSQL/MinIO/
 Keycloak stack. Required infrastructure is real; storage and approval results are

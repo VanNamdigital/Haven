@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Permission } from '@common/decorators/permissions.decorator';
@@ -17,6 +17,7 @@ import { SpecialAccessStatus, SpecialAccessTargetType, WorkspaceType } from '@en
 import { SpecialAccessRequestEntity } from '@entities/special-access-request.entity';
 import { AUDIT_SINK, AuditSink } from '@platform/ports';
 import { CapabilityResourceWorkspaceRegistry } from '@common/resource-workspace/resource-workspace.registry';
+import { FILE_POLICY_PORT, type FilePolicyPort } from '@platform/ports';
 
 export type EffectivePermissionTarget = {
   type: ShareResourceType;
@@ -74,6 +75,7 @@ export class WorkspaceAccessService {
     private readonly specialAccessRepository: Repository<SpecialAccessRequestEntity>,
     @Inject(AUDIT_SINK) private readonly auditService: AuditSink,
     private readonly resourceWorkspaces: CapabilityResourceWorkspaceRegistry,
+    @Optional() @Inject(FILE_POLICY_PORT) private readonly filePolicy?: FilePolicyPort,
   ) {}
 
   private cacheKey(userId: string, workspaceId: string): string {
@@ -177,6 +179,7 @@ export class WorkspaceAccessService {
     permissions: Permission[],
     target?: EffectivePermissionTarget,
   ): Promise<boolean> {
+    if (target?.type === ShareResourceType.FILE && this.filePolicy?.canAccess && !await this.filePolicy.canAccess(target.id, workspaceId, userId)) return false;
     if (await this.isBlockedPersonalWorkspaceAdminAccess(userId, workspaceId, permissions)) {
       return false;
     }

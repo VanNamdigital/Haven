@@ -77,6 +77,8 @@ export type ValidationRuleDef = {
 };
 
 export type ApprovalStepDef = {
+  approverInformationRoles?: Array<'APPOINTING_PARTY' | 'LEAD_APPOINTED_PARTY' | 'APPOINTED_PARTY'>;
+  restrictToTaskTeam?: boolean;
   key: string;
   name: string;
   order: number;
@@ -101,6 +103,7 @@ export type ApprovalWorkflowDef = {
 };
 
 export type InformationManagementPolicy = {
+  restrictWipToTaskTeam?: boolean;
   requireRegisteredTeams?: boolean;
   revision: number;
   enabled: boolean;

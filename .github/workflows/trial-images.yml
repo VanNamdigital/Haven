@@ -1,0 +1,108 @@
+name: Publish tested local trial images
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['trial-v*']
+
+concurrency:
+  group: trial-images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    if: github.repository == 'VanNamdigital/Haven'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: api
+            dockerfile: backend/Dockerfile
+          - component: worker
+            dockerfile: backend/Dockerfile.worker
+          - component: frontend
+            dockerfile: frontend/Dockerfile
+          - component: minio
+            dockerfile: infrastructure/minio/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/vannamdigital/haven-${{ matrix.component }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/VanNamdigital/Haven
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+          cache-from: type=gha,scope=trial-${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=trial-${{ matrix.component }}
+
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HAVEN_TRIAL_IMAGE_TAG: sha-${{ github.sha }}
+      HAVEN_DEV_ENV_FILE: .env.trial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm install --global npm@11.21.0 && npm ci
+      - run: npm run test:logic && npm run build
+      - run: sh scripts/trial.sh up
+      - run: npm run smoke:health && npm run smoke:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:mvp && npm run test:cde
+      - name: Capture diagnostics
+        if: failure()
+        run: sh scripts/trial.sh logs
+      - name: Preserve acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial-acceptance-${{ github.sha }}
+          path: |
+            output/mvp/
+            output/cde/
+
+  promote:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Promote the four matching verified images
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          for component in api worker frontend minio; do
+            image="ghcr.io/vannamdigital/haven-$component"
+            docker buildx imagetools create --tag "$image:trial" "$image:sha-$REVISION"
+          done

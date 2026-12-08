@@ -24,6 +24,7 @@ import { ApprovalWorkflowInstanceEntity } from '@entities/approval-workflow-inst
 import { WorkspaceAccessService } from '@modules/workspaces/workspace-access.service';
 import { MetadataValueService } from '@modules/platform/metadata-schema/metadata-value.service';
 import { evaluateTransitionGuard } from './transition-guard';
+import { eligiblePartyReviewers } from './approval-participants';
 import type { TransitionRequest, TransitionResult } from './workflow-runtime.types';
 import type { LifecycleTransition, ResolvedPreset } from '../presets/preset-types';
 import { RuleValidatorEngine } from '../rules/rule-validator-engine';
@@ -436,6 +437,7 @@ export class WorkflowRuntimeService {
     if (existing) return existing;
 
     const members = await this.memberRepository.find({ where: { workspaceId: file.workspaceId } });
+    const partyReviewers = new Map(await Promise.all(definition.steps.map(async step => [step.key, await eligiblePartyReviewers(this.dataSource?.manager, file.workspaceId, step, snapshot)] as const)));
     const assignedDefinition = {
       ...definition,
       steps: definition.steps.map((step) => {
@@ -446,12 +448,13 @@ export class WorkflowRuntimeService {
               ? step.approverUserIds.includes(candidate.userId)
               : allowedRoles.includes(candidate.role)) &&
             (!definition.preventSelfApproval ||
-              (candidate.userId !== input.actorId && candidate.userId !== file.createdBy)),
+              (candidate.userId !== input.actorId && candidate.userId !== file.createdBy)) &&
+            (!partyReviewers.get(step.key) || partyReviewers.get(step.key)!.has(candidate.userId)),
         );
         if (approvers.length < (step.requiredApprovals ?? 1)) {
           throw new BadRequestException({
             message: `No workspace member is assigned to approval step '${step.key}'.`,
-            errorCode: 'APPROVAL_ASSIGNEE_NOT_FOUND',
+            errorCode: partyReviewers.get(step.key) ? 'APPROVAL_PARTY_ROLE_REQUIRED' : 'APPROVAL_ASSIGNEE_NOT_FOUND',
           });
         }
         return { ...step, approverUserIds: approvers.map((approver) => approver.userId) };

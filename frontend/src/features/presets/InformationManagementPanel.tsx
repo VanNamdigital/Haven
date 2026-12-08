@@ -5,6 +5,7 @@ import { useDialog } from '../../components/AppFeedback';
 import type { WorkspaceMember } from '../../lib/types';
 import { useWorkspacePreset } from './usePresetApi';
 import { ProjectDirectoryPanel, type ProjectDirectory } from './ProjectDirectoryPanel';
+import { CdeWorkflowGuide } from './CdeWorkflowGuide';
 import { clsx } from 'clsx';
 import { useCapabilityContext } from '../../capabilities/CapabilityContext';
 import { isCapabilityWritable } from '../../capabilities/capabilityTypes';
@@ -101,8 +102,12 @@ function InformationManagementContent({
   const [team, setTeam] = useState('');
   const [tab, setTab] = useState<'plan' | 'requirements' | 'handovers'>('plan');
   const [search, setSearch] = useState('');
-  const { locale } = useI18n();
-  const [directory, setDirectory] = useState<ProjectDirectory>({ organizations: [], teams: [], canManage: false });
+  const { locale, t } = useI18n();
+  const [directory, setDirectory] = useState<ProjectDirectory>({
+    organizations: [],
+    teams: [],
+    canManage: false,
+  });
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [error, setError] = useState('');
@@ -154,19 +159,19 @@ function InformationManagementContent({
   const createRequirement = () =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: 'Yêu cầu thông tin',
+        title: t('cdeFlow.informationRequirements'),
         fields: [
-          { name: 'code', label: 'Mã yêu cầu', required: true },
-          { name: 'title', label: 'Tiêu đề', required: true },
+          { name: 'code', label: t('cdeFlow.requirementCode'), required: true },
+          { name: 'title', label: t('cdeFlow.title'), required: true },
           {
             name: 'kind',
-            label: 'Loại',
+            label: t('cdeFlow.type'),
             type: 'select',
             options: ['OIR', 'AIR', 'PIR', 'EIR'].map((value) => ({ value, label: value })),
           },
           {
             name: 'criteria',
-            label: 'Tiêu chí bắt buộc (mỗi dòng một tiêu chí)',
+            label: t('cdeFlow.requiredCriteriaOnePerLine'),
             type: 'textarea',
             required: true,
           },
@@ -191,29 +196,43 @@ function InformationManagementContent({
   const createPlan = () =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: 'Thêm hồ sơ vào TIDP / MIDP',
+        title: t('cdeFlow.addADeliverableToTidpMidp'),
         fields: [
-          { name: 'code', label: 'Mã hồ sơ', required: true },
-          { name: 'title', label: 'Tiêu đề', required: true },
+          { name: 'code', label: t('cdeFlow.deliverableCode'), required: true },
+          { name: 'title', label: t('cdeFlow.title'), required: true },
           directory.teams.length
-            ? { name: 'taskTeam', label: 'Nhóm tạo lập thông tin', required: true, type: 'select' as const, options: directory.teams.filter(row => row.isActive && directory.organizations.some(org => org.id === row.organizationId && org.isActive)).map(row => ({ value: row.code, label: `${row.code} · ${row.name}` })) }
-            : { name: 'taskTeam', label: 'Nhóm tạo lập thông tin', required: true },
-          { name: 'contractPackage', label: 'Gói thầu', required: true },
+            ? {
+                name: 'taskTeam',
+                label: t('cdeFlow.informationProductionTeam'),
+                required: true,
+                type: 'select' as const,
+                options: directory.teams
+                  .filter(
+                    (row) =>
+                      row.isActive &&
+                      directory.organizations.some(
+                        (org) => org.id === row.organizationId && org.isActive,
+                      ),
+                  )
+                  .map((row) => ({ value: row.code, label: `${row.code} · ${row.name}` })),
+              }
+            : { name: 'taskTeam', label: t('cdeFlow.informationProductionTeam'), required: true },
+          { name: 'contractPackage', label: t('cdeFlow.contractPackage'), required: true },
           {
             name: 'responsibleUserId',
-            label: 'Người phụ trách',
+            label: t('cdeFlow.responsiblePerson'),
             type: 'select',
             options: memberOptions,
             required: true,
           },
-          { name: 'milestone', label: 'Mốc giao nộp', required: true },
-          { name: 'plannedAt', label: 'Ngày giao nộp (YYYY-MM-DD)', required: true },
+          { name: 'milestone', label: t('cdeFlow.deliveryMilestone'), required: true },
+          { name: 'plannedAt', label: t('cdeFlow.deliveryDateYyyymmdd'), required: true },
           {
             name: 'requirementId',
-            label: 'Yêu cầu thông tin',
+            label: t('cdeFlow.informationRequirements'),
             type: 'select',
             options: [
-              { value: '', label: 'Chưa liên kết' },
+              { value: '', label: t('cdeFlow.notLinked') },
               ...(data?.requirements ?? []).map((row) => ({
                 value: row.id,
                 label: `${row.code} · ${row.title}`,
@@ -222,10 +241,10 @@ function InformationManagementContent({
           },
           {
             name: 'dependency',
-            label: 'Hồ sơ cần nghiệm thu trước',
+            label: t('cdeFlow.prerequisiteDeliverable'),
             type: 'select',
             options: [
-              { value: '', label: 'Không có' },
+              { value: '', label: t('cdeFlow.none') },
               ...(data?.deliverables ?? []).map((row) => ({ value: row.id, label: row.code })),
             ],
           },
@@ -242,11 +261,11 @@ function InformationManagementContent({
   const submit = (row: Deliverable) =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: `Giao nộp ${row.code}`,
+        title: t('cdeFlow.submit0', row.code),
         fields: [
           {
             name: 'releaseId',
-            label: 'Bản phát hành',
+            label: t('cdeFlow.release'),
             type: 'select',
             required: true,
             options: (data?.releases ?? [])
@@ -265,13 +284,19 @@ function InformationManagementContent({
     run(async () => {
       const requirement = data?.requirements.find((item) => item.id === row.requirementId);
       const fields = await dialog.prompt({
-        title: `${decision === 'ACCEPTED' ? 'Nghiệm thu' : 'Trả lại'} ${row.code}`,
+        title: t(
+          'cdeFlow.01',
+          decision === 'ACCEPTED'
+            ? t('cdeFlow.acceptDeliverable')
+            : t('cdeFlow.returnForCorrection'),
+          row.code,
+        ),
         fields: [
-          { name: 'comment', label: 'Nhận xét', type: 'textarea', required: true },
+          { name: 'comment', label: t('cdeFlow.comment'), type: 'textarea', required: true },
           ...(decision === 'ACCEPTED'
             ? (requirement?.criteria ?? []).map((criterion, index) => ({
                 name: `evidence_${index}`,
-                label: `Bằng chứng đạt: ${criterion.description}`,
+                label: t('cdeFlow.acceptanceEvidence0', criterion.description),
                 required: criterion.required,
               }))
             : []),
@@ -300,15 +325,15 @@ function InformationManagementContent({
   const reschedule = (row: Deliverable) =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: `Điều chỉnh ${row.code}`,
+        title: t('cdeFlow.reschedule0', row.code),
         fields: [
           {
             name: 'plannedAt',
-            label: 'Ngày mới (YYYY-MM-DD)',
+            label: t('cdeFlow.newDateYyyymmdd'),
             defaultValue: row.plannedAt.slice(0, 10),
             required: true,
           },
-          { name: 'reason', label: 'Lý do điều chỉnh', type: 'textarea', required: true },
+          { name: 'reason', label: t('cdeFlow.reasonForChange'), type: 'textarea', required: true },
         ],
       });
       if (fields)
@@ -320,10 +345,10 @@ function InformationManagementContent({
   const handover = () =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: 'Tạo gói bàn giao',
+        title: t('cdeFlow.createHandoverPackage'),
         fields: [
-          { name: 'code', label: 'Mã gói', required: true },
-          { name: 'title', label: 'Tiêu đề', required: true },
+          { name: 'code', label: t('cdeFlow.packageCode'), required: true },
+          { name: 'title', label: t('cdeFlow.title'), required: true },
         ],
       });
       if (!fields) return;
@@ -338,18 +363,18 @@ function InformationManagementContent({
   const receipt = (row: Handover) =>
     run(async () => {
       const fields = await dialog.prompt({
-        title: `Xác nhận nhận gói ${row.code}`,
+        title: t('cdeFlow.acknowledgePackage0', row.code),
         fields: [
           {
             name: 'decision',
-            label: 'Kết quả',
+            label: t('cdeFlow.decision'),
             type: 'select',
             options: [
-              { value: 'ACCEPTED', label: 'Chấp nhận' },
-              { value: 'REJECTED', label: 'Từ chối' },
+              { value: 'ACCEPTED', label: t('cdeFlow.accept') },
+              { value: 'REJECTED', label: t('cdeFlow.reject') },
             ],
           },
-          { name: 'comment', label: 'Nhận xét', type: 'textarea', required: true },
+          { name: 'comment', label: t('cdeFlow.comment'), type: 'textarea', required: true },
         ],
       });
       if (fields)
@@ -361,10 +386,10 @@ function InformationManagementContent({
   const toggle = (items: string[], id: string) =>
     items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
   const statusLabels: Record<string, string> = {
-    PLANNED: 'Chưa giao nộp',
-    SUBMITTED: 'Đã giao nộp',
-    ACCEPTED: 'Đã nghiệm thu',
-    REJECTED: 'Cần hiệu chỉnh',
+    PLANNED: t('cdeFlow.planned'),
+    SUBMITTED: t('cdeFlow.submitted'),
+    ACCEPTED: t('cdeFlow.accepted'),
+    REJECTED: t('cdeFlow.correctionRequired'),
   };
   const statusColors: Record<string, string> = {
     PLANNED: 'bg-slate-100 text-slate-600',
@@ -388,25 +413,25 @@ function InformationManagementContent({
   const activeTabId = 'information-tab-' + tab;
   const metrics = [
     {
-      label: 'Tổng hồ sơ',
+      label: t('cdeFlow.totalDeliverables'),
       value: data?.dashboard.total ?? 0,
       icon: FolderIcon,
       tone: 'bg-slate-100 text-slate-600',
     },
     {
-      label: 'Đã giao nộp',
+      label: t('cdeFlow.submitted'),
       value: data?.dashboard.submitted ?? 0,
       icon: InboxIcon,
       tone: 'bg-sky-50 text-sky-700',
     },
     {
-      label: 'Đã nghiệm thu',
+      label: t('cdeFlow.accepted'),
       value: data?.dashboard.accepted ?? 0,
       icon: CheckIcon,
       tone: 'bg-emerald-50 text-emerald-700',
     },
     {
-      label: 'Quá hạn',
+      label: t('cdeFlow.overdue'),
       value: data?.dashboard.overdue ?? 0,
       icon: ClockIcon,
       tone: 'bg-amber-50 text-amber-700',
@@ -421,11 +446,10 @@ function InformationManagementContent({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-semibold tracking-tight text-slate-900">
-            Kế hoạch giao nộp & bàn giao thông tin
+            {t('cdeFlow.informationDeliveryAndHandover')}
           </h3>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-            Theo dõi TIDP / MIDP, nghiệm thu theo yêu cầu thông tin và bàn giao các bản phát hành đã
-            chấp nhận.
+            {t('cdeFlow.trackTidpMidpAcceptanceAgainstInformationRequirementsAndHandover')}
           </p>
         </div>
         <button
@@ -434,7 +458,7 @@ function InformationManagementContent({
           disabled={busy}
           onClick={() => run(async () => undefined)}
         >
-          <RefreshIcon size={15} className={busy ? 'animate-spin' : ''} /> Làm mới
+          <RefreshIcon size={15} className={busy ? 'animate-spin' : ''} /> {t('cdeFlow.refresh')}
         </button>
       </div>
       {error && (
@@ -450,13 +474,13 @@ function InformationManagementContent({
           role="status"
           className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600"
         >
-          Chế độ chỉ đọc. Bạn có thể xem và xuất thông tin; các thao tác cập nhật đang tắt.
+          {t('cdeFlow.readOnlyYouCanViewAndExportInformationUpdates')}
         </p>
       )}
       {!data && !error && (
         <div
           role="status"
-          aria-label="Đang tải quản lý thông tin"
+          aria-label={t('cdeFlow.loadingInformationManagement')}
           className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         >
           {metrics.map((metric) => (
@@ -470,12 +494,19 @@ function InformationManagementContent({
           className="dms-button-secondary"
           onClick={() => run(async () => undefined)}
         >
-          Thử tải lại
+          {t('cdeFlow.retryLoading')}
         </button>
       )}
       {data && (
         <>
-          <ProjectDirectoryPanel workspaceId={workspaceId} data={directory} members={members} readOnly={readOnly} onChange={load} />
+          <CdeWorkflowGuide />
+          <ProjectDirectoryPanel
+            workspaceId={workspaceId}
+            data={directory}
+            members={members}
+            readOnly={readOnly}
+            onChange={load}
+          />
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {metrics.map((metric) => (
               <article
@@ -501,14 +532,14 @@ function InformationManagementContent({
           </div>
           <div
             role="tablist"
-            aria-label="Quản lý thông tin"
+            aria-label={t('cdeFlow.informationManagement')}
             className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1"
           >
             {(
               [
-                ['plan', 'Kế hoạch giao nộp', data.deliverables.length],
-                ['requirements', 'Yêu cầu thông tin', data.requirements.length],
-                ['handovers', 'Gói bàn giao', data.packages.length],
+                ['plan', t('cdeFlow.deliveryPlan'), data.deliverables.length],
+                ['requirements', t('cdeFlow.informationRequirements'), data.requirements.length],
+                ['handovers', t('cdeFlow.handoverPackages'), data.packages.length],
               ] as const
             ).map(([key, label, count]) => (
               <button
@@ -559,10 +590,10 @@ function InformationManagementContent({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
                     <div>
                       <h4 className="text-sm font-semibold text-slate-900">
-                        {team ? 'TIDP · ' + team : 'MIDP · Toàn dự án'}
+                        {team ? 'TIDP · ' + team : t('cdeFlow.midpEntireProject')}
                       </h4>
                       <p className="mt-1 text-xs text-slate-500">
-                        {rows.length} hồ sơ theo bộ lọc hiện tại
+                        {t('cdeFlow.filteredCount', rows.length)}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -580,7 +611,7 @@ function InformationManagementContent({
                           )
                         }
                       >
-                        <DownloadIcon size={15} /> Xuất kế hoạch
+                        <DownloadIcon size={15} /> {t('cdeFlow.exportPlan')}
                       </button>
                       {permissions.plan && (
                         <button
@@ -589,21 +620,21 @@ function InformationManagementContent({
                           disabled={busy || !members.length}
                           onClick={createPlan}
                         >
-                          <PlusIcon size={15} /> Thêm hồ sơ giao nộp
+                          <PlusIcon size={15} /> {t('cdeFlow.addDeliverable')}
                         </button>
                       )}
                     </div>
                   </div>
                   <div className="grid gap-3 bg-slate-50/50 p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_200px]">
                     <label className="relative block">
-                      <span className="sr-only">Tìm hồ sơ</span>
+                      <span className="sr-only">{t('cdeFlow.searchDeliverables')}</span>
                       <SearchIcon
                         size={16}
                         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                       />
                       <input
                         className="dms-input pl-9"
-                        placeholder="Tìm mã, tên hồ sơ hoặc gói thầu"
+                        placeholder={t('cdeFlow.searchCodeTitleOrContractPackage')}
                         value={search}
                         onChange={(event) => {
                           setSearch(event.target.value);
@@ -613,30 +644,36 @@ function InformationManagementContent({
                     </label>
                     <select
                       className="dms-input"
-                      aria-label="Nhóm TIDP"
+                      aria-label={t('cdeFlow.tidpTeam')}
                       value={team}
                       onChange={(event) => {
                         setTeam(event.target.value);
                         setPage(1);
                       }}
                     >
-                      <option value="">MIDP · Tất cả nhóm</option>
+                      <option value="">{t('cdeFlow.midpAllTeams')}</option>
                       {data.dashboard.taskTeams.map((row) => (
                         <option key={row.taskTeam} value={row.taskTeam}>
-                          {row.taskTeam} · {row.accepted}/{row.total} đạt · {row.overdue} quá hạn
+                          {t(
+                            'cdeFlow.teamSummary',
+                            row.taskTeam,
+                            row.accepted,
+                            row.total,
+                            row.overdue,
+                          )}
                         </option>
                       ))}
                     </select>
                     <select
                       className="dms-input"
-                      aria-label="Trạng thái giao nộp"
+                      aria-label={t('cdeFlow.deliveryStatus')}
                       value={status}
                       onChange={(event) => {
                         setStatus(event.target.value);
                         setPage(1);
                       }}
                     >
-                      <option value="">Tất cả trạng thái</option>
+                      <option value="">{t('cdeFlow.allStatuses')}</option>
                       {Object.entries(statusLabels).map(([value, label]) => (
                         <option key={value} value={value}>
                           {label}
@@ -647,18 +684,18 @@ function InformationManagementContent({
                   <div className="min-w-0 overflow-x-auto">
                     <table className="dms-table min-w-[820px]">
                       <caption className="sr-only">
-                        Kế hoạch cung cấp thông tin theo nhóm và gói thầu
+                        {t('cdeFlow.informationDeliveryByTeamAndContractPackage')}
                       </caption>
                       <thead>
                         <tr>
                           <th scope="col" className="w-12">
-                            <span className="sr-only">Chọn bàn giao</span>
+                            <span className="sr-only">{t('cdeFlow.selectForHandover')}</span>
                           </th>
-                          <th scope="col">Hồ sơ</th>
-                          <th scope="col">Nhóm / Gói thầu</th>
-                          <th scope="col">Baseline / Giao nộp</th>
-                          <th scope="col">Trạng thái</th>
-                          <th scope="col">Thao tác</th>
+                          <th scope="col">{t('cdeFlow.deliverable')}</th>
+                          <th scope="col">{t('cdeFlow.teamContractPackage')}</th>
+                          <th scope="col">{t('cdeFlow.baselineDelivery')}</th>
+                          <th scope="col">{t('cdeFlow.status')}</th>
+                          <th scope="col">{t('cdeFlow.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -668,7 +705,7 @@ function InformationManagementContent({
                               <input
                                 type="checkbox"
                                 className="dms-focus h-4 w-4 rounded border-slate-300"
-                                aria-label={'Chọn ' + row.code}
+                                aria-label={t('cdeFlow.select') + ' ' + row.code}
                                 disabled={row.status !== 'ACCEPTED' || !permissions.share || busy}
                                 checked={selected.includes(row.id)}
                                 onChange={() => setSelected(toggle(selected, row.id))}
@@ -687,10 +724,10 @@ function InformationManagementContent({
                               {expanded === row.id && (
                                 <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-500">
                                   <p className="mb-1 font-semibold text-slate-700">
-                                    Lịch sử điều chỉnh
+                                    {t('cdeFlow.changeHistory')}
                                   </p>
                                   {!row.history.length ? (
-                                    <p>Chưa có điều chỉnh.</p>
+                                    <p>{t('cdeFlow.noChangesYet')}</p>
                                   ) : (
                                     <ul className="space-y-1">
                                       {row.history.map((entry, index) => (
@@ -744,7 +781,7 @@ function InformationManagementContent({
                                       disabled={busy}
                                       onClick={() => submit(row)}
                                     >
-                                      Giao nộp
+                                      {t('cdeFlow.submitDeliverable')}
                                     </button>
                                   )}
                                 {row.status === 'SUBMITTED' &&
@@ -757,7 +794,7 @@ function InformationManagementContent({
                                         disabled={busy}
                                         onClick={() => decide(row, 'ACCEPTED')}
                                       >
-                                        Nghiệm thu
+                                        {t('cdeFlow.acceptDeliverable')}
                                       </button>
                                       <button
                                         type="button"
@@ -765,7 +802,7 @@ function InformationManagementContent({
                                         disabled={busy}
                                         onClick={() => decide(row, 'REJECTED')}
                                       >
-                                        Trả lại
+                                        {t('cdeFlow.returnForCorrection')}
                                       </button>
                                     </>
                                   )}
@@ -776,12 +813,12 @@ function InformationManagementContent({
                                     disabled={busy}
                                     onClick={() => reschedule(row)}
                                   >
-                                    Đổi ngày
+                                    {t('cdeFlow.reschedule')}
                                   </button>
                                 )}
                                 {row.status === 'ACCEPTED' && (
                                   <span className="inline-flex items-center gap-1 px-2 py-1 text-xs text-emerald-700">
-                                    <CheckIcon size={13} /> Sẵn sàng bàn giao
+                                    <CheckIcon size={13} /> {t('cdeFlow.readyForHandover')}
                                   </span>
                                 )}
                               </div>
@@ -797,13 +834,13 @@ function InformationManagementContent({
                         <FolderIcon size={28} className="text-slate-400" />
                         <p className="font-semibold text-slate-700">
                           {search || team || status
-                            ? 'Không có hồ sơ khớp bộ lọc'
-                            : 'Chưa có hồ sơ trong kế hoạch'}
+                            ? t('cdeFlow.noMatchingDeliverables')
+                            : t('cdeFlow.noPlannedDeliverablesYet')}
                         </p>
                         <p className="max-w-sm text-sm text-slate-500">
                           {search || team || status
-                            ? 'Thay đổi bộ lọc để xem các hồ sơ khác.'
-                            : 'Thêm hồ sơ, phân công người phụ trách và xác định mốc giao nộp để bắt đầu.'}
+                            ? t('cdeFlow.changeFiltersToSeeOtherDeliverables')
+                            : t('cdeFlow.addADeliverableAssignResponsibilityAndSetADelivery')}
                         </p>
                         {(search || team || status) && (
                           <button
@@ -816,7 +853,7 @@ function InformationManagementContent({
                               setPage(1);
                             }}
                           >
-                            Xóa bộ lọc
+                            {t('cdeFlow.clearFilters')}
                           </button>
                         )}
                       </div>
@@ -825,8 +862,8 @@ function InformationManagementContent({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
                     <span>
                       {selected.length
-                        ? selected.length + ' hồ sơ đã chọn để bàn giao'
-                        : 'Chỉ hồ sơ đã nghiệm thu được đưa vào gói bàn giao'}
+                        ? t('cdeFlow.selectedCount', selected.length)
+                        : t('cdeFlow.onlyAcceptedDeliverablesCanBeIncludedInHandoverPackages')}
                     </span>
                     {pageCount > 1 && (
                       <div className="flex items-center gap-2">
@@ -836,7 +873,7 @@ function InformationManagementContent({
                           disabled={currentPage <= 1}
                           onClick={() => setPage(currentPage - 1)}
                         >
-                          Trước
+                          {t('cdeFlow.previous')}
                         </button>
                         <span>
                           {currentPage} / {pageCount}
@@ -847,7 +884,7 @@ function InformationManagementContent({
                           disabled={currentPage >= pageCount}
                           onClick={() => setPage(currentPage + 1)}
                         >
-                          Sau
+                          {t('cdeFlow.next')}
                         </button>
                       </div>
                     )}
@@ -857,7 +894,7 @@ function InformationManagementContent({
                         className="dms-button-primary text-xs"
                         onClick={() => setTab('handovers')}
                       >
-                        Chuẩn bị bàn giao ({selected.length})
+                        {t('cdeFlow.prepareCount', selected.length)}
                       </button>
                     )}
                   </div>
@@ -871,13 +908,13 @@ function InformationManagementContent({
                             {row.taskTeam}
                           </p>
                           <span className="text-xs tabular-nums text-slate-500">
-                            {row.accepted}/{row.total} đạt
+                            {t('cdeFlow.acceptedCount', row.accepted, row.total)}
                           </span>
                         </div>
                         <div
                           className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
                           role="progressbar"
-                          aria-label={'Tiến độ nghiệm thu ' + row.taskTeam}
+                          aria-label={t('cdeFlow.acceptanceProgress') + ' ' + row.taskTeam}
                           aria-valuemin={0}
                           aria-valuemax={row.total || 1}
                           aria-valuenow={row.accepted}
@@ -890,7 +927,9 @@ function InformationManagementContent({
                           />
                         </div>
                         <p className="mt-2 text-xs text-slate-500">
-                          {row.overdue ? row.overdue + ' hồ sơ quá hạn' : 'Không có hồ sơ quá hạn'}
+                          {row.overdue
+                            ? t('cdeFlow.overdueCount', row.overdue)
+                            : t('cdeFlow.noOverdueDeliverables')}
                         </p>
                       </article>
                     ))}
@@ -902,7 +941,7 @@ function InformationManagementContent({
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm text-slate-500">
-                    OIR · AIR · PIR · EIR và các tiêu chí nghiệm thu bắt buộc.
+                    {t('cdeFlow.oirAirPirEirAndRequiredAcceptanceCriteria')}
                   </p>
                   {permissions.requirements && (
                     <button
@@ -911,7 +950,7 @@ function InformationManagementContent({
                       disabled={busy}
                       onClick={createRequirement}
                     >
-                      <PlusIcon size={15} /> Thêm yêu cầu thông tin
+                      <PlusIcon size={15} /> {t('cdeFlow.addInformationRequirement')}
                     </button>
                   )}
                 </div>
@@ -933,7 +972,9 @@ function InformationManagementContent({
                             <span>
                               {criterion.description}
                               {criterion.required && (
-                                <span className="ml-1 text-xs text-slate-400">· Bắt buộc</span>
+                                <span className="ml-1 text-xs text-slate-400">
+                                  {t('cdeFlow.required')}
+                                </span>
                               )}
                             </span>
                           </li>
@@ -945,10 +986,11 @@ function InformationManagementContent({
                 {!data.requirements.length && (
                   <div className="dms-empty">
                     <InboxIcon size={28} className="text-slate-400" />
-                    <p className="font-semibold text-slate-700">Chưa có yêu cầu thông tin</p>
+                    <p className="font-semibold text-slate-700">
+                      {t('cdeFlow.noInformationRequirementsYet')}
+                    </p>
                     <p className="max-w-md text-sm text-slate-500">
-                      Tạo yêu cầu và tiêu chí kiểm tra để hồ sơ giao nộp có căn cứ nghiệm thu rõ
-                      ràng.
+                      {t('cdeFlow.defineRequirementsAndCriteriaSoDeliverablesHaveAClear')}
                     </p>
                   </div>
                 )}
@@ -961,12 +1003,14 @@ function InformationManagementContent({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h4 className="font-semibold text-slate-800">
-                          Bàn giao hồ sơ đã nghiệm thu
+                          {t('cdeFlow.handoverOfAcceptedDeliverables')}
                         </h4>
                         <p className="mt-1 text-sm text-slate-500">
                           {selected.length
-                            ? selected.length + ' hồ sơ đã chọn từ kế hoạch giao nộp.'
-                            : 'Chọn hồ sơ đã nghiệm thu trong tab Kế hoạch giao nộp, sau đó chọn người nhận.'}
+                            ? t('cdeFlow.selectedCount', selected.length)
+                            : t(
+                                'cdeFlow.selectAcceptedDeliverablesInDeliveryPlanThenSelectRecipients',
+                              )}
                         </p>
                       </div>
                       <button
@@ -974,12 +1018,12 @@ function InformationManagementContent({
                         className="dms-button-secondary"
                         onClick={() => setTab('plan')}
                       >
-                        Chọn hồ sơ
+                        {t('cdeFlow.selectDeliverables')}
                       </button>
                     </div>
                     <fieldset>
                       <legend className="mb-2 text-xs font-semibold text-slate-600">
-                        Người nhận bàn giao
+                        {t('cdeFlow.handoverRecipients')}
                       </legend>
                       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                         {memberOptions.map((member) => (
@@ -1005,8 +1049,7 @@ function InformationManagementContent({
                       </div>
                       {!members.length && (
                         <p className="text-sm text-slate-500">
-                          Chưa có danh sách người nhận khả dụng. Kiểm tra quyền xem thành viên của
-                          workspace.
+                          {t('cdeFlow.noRecipientsAvailableCheckPermissionToViewWorkspaceMembers')}
                         </p>
                       )}
                     </fieldset>
@@ -1016,7 +1059,7 @@ function InformationManagementContent({
                       disabled={busy || !selected.length || !recipients.length}
                       onClick={handover}
                     >
-                      <PlusIcon size={15} /> Tạo gói ({selected.length} hồ sơ)
+                      <PlusIcon size={15} /> {t('cdeFlow.createCount', selected.length)}
                     </button>
                   </div>
                 )}
@@ -1030,7 +1073,11 @@ function InformationManagementContent({
                             {row.title}
                           </h4>
                           <p className="mt-2 text-xs text-slate-500">
-                            {row.receipts.length}/{row.recipientIds.length} người nhận đã xác nhận
+                            {t(
+                              'cdeFlow.recipientCount',
+                              row.receipts.length,
+                              row.recipientIds.length,
+                            )}
                           </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -1045,7 +1092,7 @@ function InformationManagementContent({
                               })
                             }
                           >
-                            Tải manifest
+                            {t('cdeFlow.downloadManifest')}
                           </button>
                           <button
                             type="button"
@@ -1066,7 +1113,7 @@ function InformationManagementContent({
                               })
                             }
                           >
-                            <DownloadIcon size={15} /> Tải gói dữ liệu
+                            <DownloadIcon size={15} /> {t('cdeFlow.downloadDataPackage')}
                           </button>
                           {!readOnly &&
                             row.recipientIds.includes(data.actorId) &&
@@ -1077,7 +1124,7 @@ function InformationManagementContent({
                                 disabled={busy}
                                 onClick={() => receipt(row)}
                               >
-                                Xác nhận nhận
+                                {t('cdeFlow.acknowledgeReceipt')}
                               </button>
                             )}
                         </div>
@@ -1088,10 +1135,13 @@ function InformationManagementContent({
                 {!data.packages.length && (
                   <div className="dms-empty">
                     <InboxIcon size={28} className="text-slate-400" />
-                    <p className="font-semibold text-slate-700">Chưa có gói bàn giao</p>
+                    <p className="font-semibold text-slate-700">
+                      {t('cdeFlow.noHandoverPackagesYet')}
+                    </p>
                     <p className="max-w-md text-sm text-slate-500">
-                      Gói bàn giao giữ bản phát hành, manifest và lịch sử xác nhận của từng người
-                      nhận.
+                      {t(
+                        'cdeFlow.packagesPreserveReleasesManifestsAndEachRecipientsReceiptHistory',
+                      )}
                     </p>
                   </div>
                 )}

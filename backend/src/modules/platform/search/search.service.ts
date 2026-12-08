@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional, Inject } from '@nestjs/common';
+import { FILE_POLICY_PORT, type FilePolicyPort } from '@platform/ports';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type {
@@ -9,9 +10,9 @@ import type {
 
 @Injectable()
 export class SearchService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(@InjectDataSource() private readonly dataSource: DataSource, @Optional() @Inject(FILE_POLICY_PORT) private readonly filePolicy?: FilePolicyPort) {}
 
-  async search(query: SearchQuery): Promise<SearchResponse> {
+  async search(query: SearchQuery, actorId?: string): Promise<SearchResponse> {
     const size = Math.min(Math.max(query.size ?? 20, 1), 100);
     const offset = Math.max(query.offset ?? 0, 0);
     const q = (query.q ?? '').trim();
@@ -37,6 +38,10 @@ export class SearchService {
         AND live_version.storage_key NOT LIKE 'staging/%'
     )`];
     const params: unknown[] = [];
+    if (this.filePolicy?.visibilityCondition) {
+      params.push(actorId ?? null);
+      conditions.push(`EXISTS (SELECT 1 FROM files visible_file WHERE visible_file.id=search_documents.file_id AND ${this.filePolicy.visibilityCondition('visible_file', '$1')})`);
+    }
 
     if (workspaceIds.length > 0) {
       params.push(workspaceIds);

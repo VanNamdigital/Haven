@@ -27,7 +27,11 @@ See [third-party notices](../THIRD_PARTY_NOTICES.md), the generated lockfile lic
 inventory and copied upstream license texts. This is a technical source/license
 review; it does not certify ownership of unknown external contributions or every
 platform-specific binary. Separate services/native components keep their own terms.
-Container images are built by users from source; no image registry release is made.
+The original release contained source only. The multi-party CDE update adds a
+local trial image workflow for API, worker, frontend and MinIO in GitHub Container
+Registry. Runtime images retain the applicable license texts. See
+[local trial setup](LOCAL_TRIAL.md) and the workflow's acceptance evidence; an image
+build is distinct from the full production security/capacity signoff.
 
 ## Data and secret review
 

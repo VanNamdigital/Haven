@@ -1,3 +1,4 @@
+import { MultiPartyCde2190000000000 } from './2190000000000-MultiPartyCde';
 import { ProjectDirectory2160000000000 } from './2160000000000-ProjectDirectory';
 import { VnConstructionCde2170000000000 } from './2170000000000-VnConstructionCde';
 import { CdePresentationLocalization2180000000000 } from './2180000000000-CdePresentationLocalization';
@@ -100,5 +101,6 @@ export const MIGRATIONS = [
   ProjectDirectory2160000000000,
   VnConstructionCde2170000000000,
   CdePresentationLocalization2180000000000,
+  MultiPartyCde2190000000000,
   ...pluginMigrations,
 ];

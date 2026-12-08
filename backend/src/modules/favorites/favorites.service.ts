@@ -1,4 +1,5 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
+import { FILE_POLICY_PORT, type FilePolicyPort } from '@platform/ports';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FavoriteEntity } from '@entities/favorite.entity';
@@ -11,6 +12,7 @@ export class FavoritesService {
     private readonly favoriteRepository: Repository<FavoriteEntity>,
     @InjectRepository(FileEntity)
     private readonly fileRepository: Repository<FileEntity>,
+    @Optional() @Inject(FILE_POLICY_PORT) private readonly filePolicy?: FilePolicyPort,
   ) {}
 
   async add(userId: string, fileId: string, workspaceId?: string): Promise<FavoriteEntity> {
@@ -54,6 +56,7 @@ export class FavoritesService {
     if (workspaceId) {
       query.andWhere('file.workspaceId = :workspaceId', { workspaceId });
     }
+    if (this.filePolicy?.visibilityCondition) query.andWhere(this.filePolicy.visibilityCondition('file', ':policyActor'), { policyActor: userId });
 
     return query.getMany();
   }

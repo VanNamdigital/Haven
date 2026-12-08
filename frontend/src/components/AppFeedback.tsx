@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import * as Dialog from '@radix-ui/react-dialog';
 import { clsx } from 'clsx';
 import { CheckIcon, XIcon } from './icons';
+import { useI18n } from '../lib/i18n';
 
 type ToastTone = 'success' | 'error' | 'info';
 
@@ -135,6 +136,7 @@ type DialogState =
 const DialogContext = createContext<DialogContextValue | null>(null);
 
 export function DialogProvider({ children }: { children: React.ReactNode }): JSX.Element {
+  const { t } = useI18n();
   const [state, setState] = useState<DialogState | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -241,7 +243,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }): JSX
 
             <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4">
               <button type="button" onClick={close} className="dms-button-secondary">
-                {state?.kind === 'confirm' ? (state.options.cancelLabel ?? 'Cancel') : 'Cancel'}
+                {state?.kind === 'confirm' ? (state.options.cancelLabel ?? t('common.cancel')) : t('common.cancel')}
               </button>
               <button
                 type={state?.kind === 'prompt' ? 'submit' : 'button'}
@@ -263,8 +265,8 @@ export function DialogProvider({ children }: { children: React.ReactNode }): JSX
                 )}
               >
                 {state?.kind === 'prompt'
-                  ? state.options.submitLabel ?? 'Save'
-                  : state?.options.confirmLabel ?? 'Confirm'}
+                  ? state.options.submitLabel ?? t('common.save')
+                  : state?.options.confirmLabel ?? t('common.confirm')}
               </button>
             </div>
           </Dialog.Content>

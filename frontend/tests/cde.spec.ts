@@ -83,7 +83,7 @@ test('construction project: participants, permissions, independent review, contr
       await owner.page.goto(`${webURL}/?workspace=${personalId}&view=workspaces`);
       await owner.page.getByRole('button', { name: 'Tạo Workspace mới' }).first().click();
       for (const key of ['iso_19650_cde', 'vn_construction_qd258']) {
-        const definition = catalog.items.find((row: { key: string; semver: string }) => row.key === key && row.semver === '2.0.0');
+        const definition = catalog.items.find((row: { key: string; semver: string }) => row.key === key && row.semver === '2.1.0');
         expect(definition?.schema.i18n?.entries?.name?.translations[locale]).toBeTruthy();
         const card = owner.page.getByTestId(`preset-card-${key}`);
         await expect(card).toContainText(definition.schema.i18n.entries.name.translations[locale]);
@@ -100,7 +100,7 @@ test('construction project: participants, permissions, independent review, contr
     await expect(quotaInput).toBeEnabled();
     await quotaInput.fill('0.01');
     const preset = wizard.getByTestId('preset-card-vn_construction_qd258');
-    await expect(preset).toContainText('v2.0.0');
+    await expect(preset).toContainText('v2.1.0');
     await preset.click();
     const created = owner.page.waitForResponse(
       (r) => r.url() === `${apiURL}/workspaces` && r.request().method() === 'POST',
@@ -133,11 +133,13 @@ test('construction project: participants, permissions, independent review, contr
         })
       ).status(),
     ).toBe(403);
+    await owner.page.evaluate(() => localStorage.setItem('dms_locale', 'vi-VN'));
     await owner.page.goto(`${webURL}/?workspace=${id}&view=information-management`);
     const directory = owner.page.getByTestId('project-directory');
     await expect(directory).toBeVisible();
     await directory.getByRole('button', { name: 'Thêm tổ chức', exact: true }).click();
     let form = owner.page.getByRole('dialog');
+    await form.getByLabel('Trách nhiệm quản lý thông tin').selectOption('LEAD_APPOINTED_PARTY');
     await form.getByLabel('Mã tổ chức (chữ, số, gạch nối)').fill('tvtk');
     await form.getByLabel('Tên tổ chức', { exact: true }).fill('Tư vấn thiết kế dự án');
     await form
@@ -146,7 +148,7 @@ test('construction project: participants, permissions, independent review, contr
     const organizationCreated = owner.page.waitForResponse(
       (r) => r.url().endsWith('/directory/organizations') && r.request().method() === 'POST',
     );
-    await form.getByRole('button', { name: 'Save', exact: true }).click();
+    await form.getByRole('button', { name: 'Lưu', exact: true }).click();
     const organizationResponse = await organizationCreated;
     expect(organizationResponse.ok()).toBe(true);
     const organizationBody = await organizationResponse.json();
@@ -169,7 +171,7 @@ test('construction project: participants, permissions, independent review, contr
     const teamCreated = owner.page.waitForResponse(
       (r) => r.url().endsWith('/directory/teams') && r.request().method() === 'POST',
     );
-    await form.getByRole('button', { name: 'Save', exact: true }).click();
+    await form.getByRole('button', { name: 'Lưu', exact: true }).click();
     expect((await teamCreated).ok()).toBe(true);
     await directory.getByRole('button', { name: 'Phân công thành viên ARC', exact: true }).click();
     await directory.getByLabel('CDE editor · editor', { exact: true }).check();
@@ -183,6 +185,13 @@ test('construction project: participants, permissions, independent review, contr
     await directory.getByRole('button', { name: 'Lưu phân công', exact: true }).click();
     expect((await rosterSaved).ok()).toBe(true);
     await expect(directory.getByText('CDE editor · editor', { exact: true })).toBeVisible();
+    const clientOrg = await payload(await owner.api.post(`${base}/directory/organizations`, { data: {
+      code: 'CDT', name: 'Chủ đầu tư dự án', projectRole: 'Client', informationRole: 'APPOINTING_PARTY',
+    } }));
+    const clientTeam = await payload(await owner.api.post(`${base}/directory/teams`, { data: {
+      organizationId: clientOrg.id, code: 'CDT', name: 'Nhóm chủ đầu tư', discipline: 'Client',
+    } }));
+    await payload(await owner.api.put(`${base}/directory/teams/${clientTeam.id}/members`, { data: { userIds: [owner.id] } }));
     const requirement = await payload(
       await owner.api.post(`${base}/requirements`, {
         data: {
@@ -301,7 +310,14 @@ test('construction project: participants, permissions, independent review, contr
         data: { message: 'Đã đối chiếu yêu cầu thông tin và cập nhật hồ sơ.' },
       }),
     );
-    const comments = await payload(await actors.viewer.api.get(`/files/${fileId}/comments`));
+    expect((await actors.viewer.api.get(`/files/${fileId}/comments`)).status()).toBe(403);
+    expect((await actors.viewer.api.get(`/files/${fileId}/download-url`, { params: { workspaceId: id } })).status()).toBe(403);
+    const publicWip = await owner.api.post('/shares/public', { data: { workspaceId: id, resourceType: 'file', resourceId: fileId } });
+    expect(publicWip.status()).toBe(403);
+    expect((await publicWip.json()).errorCode).toBe('CDE_WIP_RESTRICTED');
+    const hidden = await payload(await actors.viewer.api.get(`/files/workspace/${id}/folder/${root.id}`));
+    expect(hidden.items.some((item: { id: string }) => item.id === fileId)).toBe(false);
+    const comments = await payload(await actors.manager.api.get(`/files/${fileId}/comments`));
     expect(JSON.stringify(comments)).toContain('Đã đối chiếu yêu cầu thông tin');
 
     const start = await payload(

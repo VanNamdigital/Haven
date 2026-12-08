@@ -238,6 +238,7 @@ export class FileSecurityService {
       action: string,
       context?: { ipAddress?: string; userAgent?: string },
     ): Promise<void> {
+      if (this.filePolicy?.canAccess && !await this.filePolicy.canAccess(file.id, workspaceId, actor.id)) throw new ForbiddenException({ errorCode: 'CDE_WIP_RESTRICTED', message: 'Work in progress is restricted to its task team.' });
       await this.filePolicy?.assertWritable(file);
       await this.editLocks?.assertWritable(file.id);
       if (
@@ -303,6 +304,7 @@ export class FileSecurityService {
       action: string,
       context?: { ipAddress?: string; userAgent?: string },
     ): Promise<void> {
+      if (this.filePolicy?.canAccess && !await this.filePolicy.canAccess(file.id, file.workspaceId, actor?.id)) throw new ForbiddenException({ errorCode: 'CDE_WIP_RESTRICTED', message: 'Work in progress is restricted to the authoring task team and project administrators.' });
       if (this.isFileAvailableAfterScan(file)) {
         return;
       }
