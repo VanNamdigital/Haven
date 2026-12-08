@@ -36,8 +36,9 @@ for image in "$@"; do
   # their reports to the actual image, regardless of repository/tag spelling.
   image_id="$(docker image inspect --format '{{.Id}}' "$image")"
   "$tools_dir/syft" scan "docker:$image_id" -o "cyclonedx-json=$report_dir/$label-sbom.cdx.json" || failed=1
-  # Retain the unfiltered report. Only a verified source build can resolve a
-  # backported native finding; generic ignore rules/VEX are never accepted.
+  # Retain the unfiltered report. Backports require verified source binaries.
+  # Reviewed absent-component scope rules require a complete runtime walk and
+  # APK inventory; generic ignore rules/VEX are never accepted.
   "$tools_dir/grype" "docker:$image_id" -o json --file "$report_dir/$label-grype.json" || failed=1
   if [[ "$label" == api ]]; then
     node scripts/validate-image-scan.mjs "$report_dir/$label-grype.json" "$report_dir/$label-sbom.cdx.json" \

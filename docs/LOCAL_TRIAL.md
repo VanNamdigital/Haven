@@ -90,7 +90,8 @@ workflow **Publish tested local trial images** trên GitHub nếu tag chưa có.
 Image không được lưu trực tiếp trong Git: source ở repository, image ở GitHub
 Container Registry (`haven-api`, `haven-worker`, `haven-frontend`, `haven-minio`).
 API và migration dùng chung image API. Workflow chỉ đổi kênh `trial` sau khi
-kiểm tra Drive/CDE bằng image đã build xong. Lần phát hành đầu cần đặt bốn package
+kiểm tra Drive/CDE bằng image đã build xong và qua [cổng quét bảo mật image](IMAGE_SECURITY.md).
+Lần phát hành đầu cần đặt bốn package
 thành public trong GitHub Packages để người dùng kéo về không đăng nhập.
 
 Nếu cổng đang bị dùng, giải phóng cổng hoặc dùng bản source/development với cấu hình

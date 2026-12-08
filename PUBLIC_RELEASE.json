@@ -69,11 +69,11 @@
     },
     {
       "path": "backend/Dockerfile",
-      "sha256": "706d27e9e1f5a66b4087c35886e09287649a97d2f4d14433a91fb14a42579e45"
+      "sha256": "e94690be5ea029d53530032c33e0339a2f52015637d9812807e30b94c2f57446"
     },
     {
       "path": "backend/Dockerfile.worker",
-      "sha256": "b59e7c01b9b45bafaf1012c46d40d00023b20459b223f61aa1dd18b7b0391d09"
+      "sha256": "214f0783cfaeb8ccf2e0fa32bdf4603b7a08e0c9fb3550adb23c1beaf5bbd628"
     },
     {
       "path": "backend/eslint.config.js",
@@ -2312,12 +2312,16 @@
       "sha256": "7c9e97f178d1c3dc521f9ab1cfc119bf8c341cafcfc1b35c442c4446d9bf554e"
     },
     {
+      "path": "docs/IMAGE_SECURITY.md",
+      "sha256": "776a2461ffb93b99975136083fda37004b2c7f10c5fcdd149f43d65e01ef23db"
+    },
+    {
       "path": "docs/LICENSE_EXCEPTION.md",
       "sha256": "5858d8742d3d10af3c62ac7e1361c0844cabde99e6e83a290d90fbbecaa31def"
     },
     {
       "path": "docs/LOCAL_TRIAL.md",
-      "sha256": "da2f0aea6f873b6eb9062702d80e56e40ddc8a6751d22c9f264b7507983d1c36"
+      "sha256": "5dba5adc1a8513e47bffe85165234e99a2f8430d4b5e2ac38be4d5470e35dcea"
     },
     {
       "path": "docs/MVP_VALIDATION.md",
@@ -2357,7 +2361,7 @@
     },
     {
       "path": "frontend/Dockerfile",
-      "sha256": "84efa02f200e95b5596c46b2b34146e7ba5b4bf07767a78d94a0e0b0cc8aa52f"
+      "sha256": "feca23aebccfb7564d80823a5154ff8c053fd51091413a07752d1d004862da96"
     },
     {
       "path": "frontend/Dockerfile.dev",
@@ -6901,7 +6905,7 @@
     },
     {
       "path": "scripts/scan-production-images.sh",
-      "sha256": "496c886b1c42126a30a42e7caa09e2d9f9f00effb72c8e39082feb0ebc2edec6"
+      "sha256": "0861702f6291ebeedf67f464bb28923709a603dc335adec50a45c812e6dcbf70"
     },
     {
       "path": "scripts/seed-keycloak-dev.mjs",
@@ -6953,7 +6957,7 @@
     },
     {
       "path": "scripts/test-security-gate.mjs",
-      "sha256": "4e1a97257eda2a03e43305629766034c8d20e821bce1c52d364afedddbf22f31"
+      "sha256": "b3fe9c5d09f025257f9cd0cfa238865b1da1944840c6904bdbf53b5e02a181cf"
     },
     {
       "path": "scripts/trial.ps1",
@@ -6965,7 +6969,7 @@
     },
     {
       "path": "scripts/validate-image-scan.mjs",
-      "sha256": "d5ac893a628403faf15f0b11375f4ea0428fca945c6a0ea2c8492a87e9cec2dc"
+      "sha256": "bf7285edda0cd37466d08261e64eeaa513f1f72ff6d1b968646be83617fc2b82"
     },
     {
       "path": "scripts/validate-object-inventory.mjs",
@@ -6976,8 +6980,16 @@
       "sha256": "1fa618a171b8fc01735be1f0d36426d0ca33996a8c1c353a5b902cf8d89fb1cc"
     },
     {
+      "path": "scripts/verify-busybox-openrc-scope.mjs",
+      "sha256": "72c05d9ba304010e1df9de711d4b0091414eaa170d434e5565ee2ce749da06ba"
+    },
+    {
       "path": "scripts/verify-native-hardening.mjs",
-      "sha256": "889029ebdaaf48786b22d8aa2baa81bfdc4870899a0705ca3fa8f6eb86b40a45"
+      "sha256": "17aaccd7823d2113ea85cd79cfdb4e9fca148b6688a5c13d03b08f8b99cb9107"
+    },
+    {
+      "path": "scripts/verify-sqlite-cli-scope.mjs",
+      "sha256": "b8c1a1bc643a77a629b2d22583b93b9fdee0075b6d13ee004e3eac0a229d575e"
     },
     {
       "path": "scripts/vite-cli-with-windows-net-use-patch.mjs",

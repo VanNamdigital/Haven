@@ -4,6 +4,8 @@ import { validateImageScan } from './validate-image-scan.mjs';
 import { assertNativeManifest, assertScanImageIdentity } from './verify-native-hardening.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { sqliteCliAdvisory } from './verify-sqlite-cli-scope.mjs';
+import { busyboxOpenrcAdvisory, busyboxScopePackages } from './verify-busybox-openrc-scope.mjs';
 const clean = { auditReportVersion: 2, vulnerabilities: {}, metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } } };
 const result = (report, status = 0) => ({ status, stdout: JSON.stringify(report) });
 assert.equal(evaluateAuditResult(result(clean)).passed, true);
@@ -95,3 +97,56 @@ for (const mutate of [
   assert.throws(() => assertScanImageIdentity(changed, boundSbom));
 }
 console.log('Image identity gate rejects tampered config/manifest, mismatched SBOM and cross-image backport evidence.');
+
+const sqliteFinding = { vulnerability: { id: 'CVE-2026-119586', severity: 'High' }, artifact: { name: 'sqlite-libs', version: '3.54.1-r0', purl: 'pkg:apk/alpine/sqlite-libs@3.54.1-r0' } };
+const sqliteEvidence = { advisory: sqliteCliAdvisory, justification: 'vulnerable_code_not_present', completeFilesystemWalk: true,
+  cliPaths: [], apkDatabaseSha256: 'e'.repeat(64), packages: [{ name: 'sqlite-libs', version: sqliteFinding.artifact.version, files: ['/usr/lib/libsqlite3.so.0', '/usr/lib/libsqlite3.so.3.54.1'] }] };
+const sqliteVerification = { imageId: nativeImage.source.target.imageID, runtimeImageId: indexDigest, fixedFindings: [], notAffectedFindings: [
+  { id: sqliteFinding.vulnerability.id, package: sqliteFinding.artifact.name, version: sqliteFinding.artifact.version, purl: sqliteFinding.artifact.purl, runtimeImageId: indexDigest, evidence: sqliteEvidence },
+] };
+const sqliteImage = { ...nativeImage, matches: [sqliteFinding] };
+validateImageScan(sqliteImage, sbom, sqliteVerification);
+for (const mutate of [
+  item => { item.id = 'CVE-unreviewed'; },
+  item => { item.package = 'sqlite'; },
+  item => { item.purl = 'pkg:apk/alpine/sqlite-libs@other'; },
+  item => { item.version = 'other'; },
+  item => { item.runtimeImageId = configDigest; },
+  item => { item.evidence.advisory = 'unreviewed'; },
+  item => { item.evidence.completeFilesystemWalk = false; },
+  item => { item.evidence.cliPaths.push('/usr/bin/sqlite3'); },
+  item => { item.evidence.packages.push({ name: 'sqlite', version: '3.54.1-r0', files: ['/usr/bin/sqlite3'] }); },
+  item => { item.evidence.packages[0].files.push('/usr/bin/renamed-sqlite-cli'); },
+  item => { item.evidence.apkDatabaseSha256 = 'invalid'; },
+]) {
+  const changed = structuredClone(sqliteVerification);
+  mutate(changed.notAffectedFindings[0]);
+  assert.throws(() => validateImageScan(sqliteImage, sbom, changed));
+}
+assert.throws(() => validateImageScan(sqliteImage, sbom, { ...sqliteVerification, notAffectedFindings: [] }));
+console.log('SQLite CLI scope gate rejects installed shells, incomplete inventories, unrelated advisories/packages/versions and cross-image evidence.');
+
+const httpdFinding = { vulnerability: { id: 'CVE-2026-140044', severity: 'High' }, artifact: { name: 'busybox', version: '1.37.0-r32', purl: 'pkg:apk/alpine/busybox@1.37.0-r32' } };
+const httpdEvidence = { advisory: busyboxOpenrcAdvisory, justification: 'vulnerable_code_not_present', completeFilesystemWalk: true,
+  httpdPaths: [], applets: ['ash', 'awk'], apkDatabaseSha256: 'f'.repeat(64), packages: busyboxScopePackages.map(name => ({ name, version: '1.37.0-r32' })) };
+const httpdVerification = { imageId: nativeImage.source.target.imageID, runtimeImageId: indexDigest, fixedFindings: [], notAffectedFindings: [
+  { id: httpdFinding.vulnerability.id, package: httpdFinding.artifact.name, version: httpdFinding.artifact.version, purl: httpdFinding.artifact.purl, runtimeImageId: indexDigest, evidence: httpdEvidence },
+] };
+const httpdImage = { ...nativeImage, matches: [httpdFinding] };
+validateImageScan(httpdImage, sbom, httpdVerification);
+for (const mutate of [
+  item => { item.id = 'CVE-unreviewed'; },
+  item => { item.package = 'busybox-extras-openrc'; },
+  item => { item.version = '1.38.0-r9'; },
+  item => { item.runtimeImageId = configDigest; },
+  item => { item.evidence.httpdPaths.push('/etc/init.d/httpd'); },
+  item => { item.evidence.applets.push('httpd'); },
+  item => { item.evidence.packages.push({ name: 'openrc', version: '1' }); },
+  item => { item.evidence.packages[0].version = '1.37.0-r31'; },
+  item => { item.evidence.completeFilesystemWalk = false; },
+]) {
+  const changed = structuredClone(httpdVerification);
+  mutate(changed.notAffectedFindings[0]);
+  assert.throws(() => validateImageScan(httpdImage, sbom, changed));
+}
+console.log('BusyBox scope gate rejects OpenRC/httpd packages, service files, httpd applets, unreviewed versions and mismatched images.');

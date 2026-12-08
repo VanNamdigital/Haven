@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { verifySqliteCliScope } from './verify-sqlite-cli-scope.mjs';
+import { busyboxScopePackages, verifyBusyboxOpenrcScope } from './verify-busybox-openrc-scope.mjs';
 
 const sources = JSON.parse(readFileSync(new URL('../infrastructure/native-hardening/sources.json', import.meta.url), 'utf8'));
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -122,7 +124,20 @@ export function verifyNativeHardening(report, sbom, image, referenceImage, kind)
       assert.ok(match.artifact.purl && sbom.components.some(component => component.purl === match.artifact.purl), 'Fixed package absent from SBOM');
       return { id: match.vulnerability.id, package: match.artifact.name, purl: match.artifact.purl, source: sources[match.artifact.name] };
     });
-    return { imageId: target.imageID, runtimeImageId: inspection.Id, referenceImageId: JSON.parse(docker('image', 'inspect', referenceImage))[0].Id, testEvidence, binaries, fixedFindings };
+    const notAffectedFindings = [];
+    if (kind === 'worker') {
+      for (const match of report.matches.filter(item => item.artifact?.name === 'sqlite-libs' && item.vulnerability?.id === 'CVE-2026-119586')) {
+        assert.ok(match.artifact.purl && sbom.components.some(component => component.purl === match.artifact.purl), 'Scoped package absent from SBOM');
+        notAffectedFindings.push({ id: match.vulnerability.id, package: match.artifact.name, version: match.artifact.version,
+          purl: match.artifact.purl, runtimeImageId: inspection.Id, evidence: verifySqliteCliScope(inspection.Id, match.artifact.version) });
+      }
+      for (const match of report.matches.filter(item => busyboxScopePackages.includes(item.artifact?.name) && item.vulnerability?.id === 'CVE-2026-140044')) {
+        assert.ok(match.artifact.purl && sbom.components.some(component => component.purl === match.artifact.purl), 'Scoped package absent from SBOM');
+        notAffectedFindings.push({ id: match.vulnerability.id, package: match.artifact.name, version: match.artifact.version,
+          purl: match.artifact.purl, runtimeImageId: inspection.Id, evidence: verifyBusyboxOpenrcScope(inspection.Id, match.artifact.version) });
+      }
+    }
+    return { imageId: target.imageID, runtimeImageId: inspection.Id, referenceImageId: JSON.parse(docker('image', 'inspect', referenceImage))[0].Id, testEvidence, binaries, fixedFindings, notAffectedFindings };
   } finally {
     for (const container of containers) docker('rm', container);
     assert.ok(path.resolve(temporary).startsWith(`${path.resolve(os.tmpdir())}${path.sep}haven-native-proof-`), 'Refusing cleanup outside the verifier temporary directory');
