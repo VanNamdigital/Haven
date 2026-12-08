@@ -13,6 +13,21 @@ your own localhost installation; it does not grant access to a shared public dem
 Use synthetic documents while evaluating, and configure real credentials/backups
 before storing project records. Contributions and reproducible bug reports are welcome.
 
+## See Haven CE in action
+
+Real Haven CE screen recordings from an English demonstration project. Each video
+is 26 seconds, vertical 1080 × 1920, with English narration and captions.
+
+| Stop Chasing “Final” | Your Project. Your Data. |
+| :---: | :---: |
+| [<img src="docs/media/posters/stop-chasing-final.jpg" alt="Haven CE: Stop Chasing Final video preview" width="220">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4) | [<img src="docs/media/posters/your-project-your-data.jpg" alt="Haven CE: Your Project Your Data video preview" width="220">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4) |
+| [Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4) | [Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4) |
+
+Explore [the videos and real system screenshot gallery](docs/media/README.md):
+BIM viewing, published documents, project organizations/teams and publication approval.
+
+[![Haven CE BIM viewer with a demonstration coordination model](docs/media/images/bim-viewer.png)](docs/media/README.md#real-system-screenshots)
+
 ---
 
 ## 🌟 Key Capabilities

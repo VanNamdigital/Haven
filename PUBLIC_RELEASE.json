@@ -1,7 +1,7 @@
 {
   "product": "Haven CE",
   "license": "AGPL-3.0-only",
-  "scope": "Reviewed public source snapshot. No private development history, internal research/wiki, local credentials, project data, dependencies or build output.",
+  "scope": "Reviewed public source snapshot with selected promotional screenshots of a synthetic demo project. No private development history, internal research/wiki, local credentials, customer project data, dependencies or build output.",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,7 +45,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "63de77b7ff0bb9198578d2880098edd7fc898f27fb0176a7e12d212752454751"
+      "sha256": "e145a92dd5e6f93c3fd8999137503ab4958541390e836d8d0289cec702e8bdee"
     },
     {
       "path": "SECURITY.md",
@@ -2329,11 +2329,43 @@
     },
     {
       "path": "docs/PUBLIC_RELEASE_REVIEW.md",
-      "sha256": "35ade8290e11b05d129e9fb75f5b35f5dbb054de14bd92070aaee9c4151d9660"
+      "sha256": "be83985505abaf1bddf8c3f77e08fd35f42c27519339c35d2fe164bedf974682"
     },
     {
       "path": "docs/RELEASING.md",
       "sha256": "cbef6a2068b78dcb5d662d54041b44a69d33278db2f0c673c2b5f30a51102d90"
+    },
+    {
+      "path": "docs/media/README.md",
+      "sha256": "91696c5a42dc47f09b658498487afc8f79ba48b593916880f5178692b6fa9628"
+    },
+    {
+      "path": "docs/media/images/bim-viewer.png",
+      "sha256": "2e1df1496c67ad41b061ae915ea9d18e5b3efcd566603ad1f4c6b6e0526f4328"
+    },
+    {
+      "path": "docs/media/images/project-organizations-teams.png",
+      "sha256": "499f50037156408e6c5bce774c815d6ab486c98d8acb8007fbd6053cb69359d4"
+    },
+    {
+      "path": "docs/media/images/publication-approval.png",
+      "sha256": "8d5249fe2248629b8a154ccc51ef14177f60122b268b0a814e1f1ef13ddb67f8"
+    },
+    {
+      "path": "docs/media/images/published-documents.png",
+      "sha256": "407cea14372901678db975c6a0b9d133e9d0d68d4c1e33c12280239ff5173e20"
+    },
+    {
+      "path": "docs/media/manifest.json",
+      "sha256": "b1487bdc4cc5327036dbdebd19317f72990f7b414b28ee2f9e3c37354221bae3"
+    },
+    {
+      "path": "docs/media/posters/stop-chasing-final.jpg",
+      "sha256": "3bcf67a154844d44f3d642c24042b46ff38f557d4389c2776a84a05adc0799b5"
+    },
+    {
+      "path": "docs/media/posters/your-project-your-data.jpg",
+      "sha256": "ab31e6f5ca1f7422b2b02fbad782fcd543564a3a039b46c03a0eb0eb230ab0a2"
     },
     {
       "path": "docs/presets/iso-19650-cde-v2.0.0.json",
@@ -6821,7 +6853,7 @@
     },
     {
       "path": "scripts/export-public.mjs",
-      "sha256": "8d7f7c7b90ad271dedaba9ccdf6a69864bba3ac30c0ca42bff9b392161778c9e"
+      "sha256": "d7c2b92edb1168caf23792b6bca15112cfa66dce53177df422cc462fab075aef"
     },
     {
       "path": "scripts/failover-drill.mjs",

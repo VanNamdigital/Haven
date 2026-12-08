@@ -43,7 +43,7 @@ for (const relative of [...new Set(paths)].sort()) {
 }
 let manifestText = JSON.stringify({
   product: 'Haven CE', license: 'AGPL-3.0-only',
-  scope: 'Reviewed public source snapshot. No private development history, internal research/wiki, local credentials, project data, dependencies or build output.',
+  scope: 'Reviewed public source snapshot with selected promotional screenshots of a synthetic demo project. No private development history, internal research/wiki, local credentials, customer project data, dependencies or build output.',
   files: manifest,
 }, null, 2) + '\n';
 if (baseline && existsSync(path.join(baseline, 'PUBLIC_RELEASE.json')) && readFileSync(path.join(baseline, 'PUBLIC_RELEASE.json'), 'utf8').includes('\r\n')) manifestText = manifestText.replaceAll('\n', '\r\n');

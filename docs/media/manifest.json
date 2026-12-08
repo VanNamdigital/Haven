@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-08",
+  "sourceRelease": "trial-v2.1.3",
+  "sourceRevision": "45c0280c59f157c48b8a581f7987c59c24e81f7b",
+  "source": "Running Haven CE installation with a dedicated synthetic demonstration project",
+  "assets": [
+    {
+      "kind": "video",
+      "file": "Haven_CE_01_Stop_Chasing_Final.mp4",
+      "url": "https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4",
+      "sha256": "606c8bac03737a9e5ca7861143b36025da020f204c8486eb0f86415d9fea5397",
+      "durationSeconds": 26,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "language": "en"
+    },
+    {
+      "kind": "video",
+      "file": "Haven_CE_02_Your_Project_Your_Data.mp4",
+      "url": "https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4",
+      "sha256": "9fe6321d1b9cc75474b9350b1e2608799f7ec81ca9920614c38ba51d2ca4737c",
+      "durationSeconds": 26,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "language": "en"
+    },
+    {
+      "kind": "system-screenshot",
+      "path": "images/bim-viewer.png",
+      "sha256": "2e1df1496c67ad41b061ae915ea9d18e5b3efcd566603ad1f4c6b6e0526f4328"
+    },
+    {
+      "kind": "system-screenshot",
+      "path": "images/published-documents.png",
+      "sha256": "407cea14372901678db975c6a0b9d133e9d0d68d4c1e33c12280239ff5173e20"
+    },
+    {
+      "kind": "system-screenshot",
+      "path": "images/project-organizations-teams.png",
+      "sha256": "499f50037156408e6c5bce774c815d6ab486c98d8acb8007fbd6053cb69359d4"
+    },
+    {
+      "kind": "system-screenshot",
+      "path": "images/publication-approval.png",
+      "sha256": "8d5249fe2248629b8a154ccc51ef14177f60122b268b0a814e1f1ef13ddb67f8"
+    },
+    {
+      "kind": "video-poster",
+      "path": "posters/stop-chasing-final.jpg",
+      "sha256": "3bcf67a154844d44f3d642c24042b46ff38f557d4389c2776a84a05adc0799b5"
+    },
+    {
+      "kind": "video-poster",
+      "path": "posters/your-project-your-data.jpg",
+      "sha256": "ab31e6f5ca1f7422b2b02fbad782fcd543564a3a039b46c03a0eb0eb230ab0a2"
+    }
+  ]
+}

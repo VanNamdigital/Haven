@@ -45,8 +45,16 @@ this heuristic does not guarantee recognition of every possible credential.
 
 Only environment templates are included: root `.env.example`, `infrastructure/.env.prod.example` and the blank operator template `infrastructure/release/.env.example`. They contain local-development, fake or empty values, not hosted credentials.
 Dependency-author emails and applicable original copyright notices are retained as
-required attribution. No test user, backup, customer document or production secret
+required attribution. No test-user credentials, backup, customer document or production secret
 is included in the source snapshot.
+
+The product media gallery adds selected screen captures of a dedicated synthetic
+demonstration project, with fictional participants and generated model/document
+data. Only the finished promotional videos, preview images and four selected
+system screenshots are published. Browser auth-state files, demo account passwords,
+raw recording sessions and internal render/debug output remain excluded. Videos
+are separate GitHub release assets; reviewed images and their manifest are in
+`docs/media/`.
 
 ## Code and verification scope
 
