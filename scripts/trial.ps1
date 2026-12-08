@@ -24,6 +24,7 @@ try {
   }
   switch ($Action) {
     { $_ -in @('up','update') } {
+      New-Item -ItemType Directory -Force -Path 'output/dr-reports' | Out-Null
       & docker @trialCompose up -d --no-build --wait --wait-timeout 900 api worker frontend
       if ($LASTEXITCODE -ne 0) { throw 'Trial startup failed. Run scripts/trial.ps1 logs for diagnostics.' }
       Write-Host 'Haven is ready. Default: http://localhost:5180 (use FRONTEND_PORT from infrastructure/.env.trial if changed).'

@@ -13,11 +13,11 @@
     },
     {
       "path": ".gitattributes",
-      "sha256": "f347f7dc506571b64374c56abfce723e2d2dfa1f86ce984beccabc691073cff7"
+      "sha256": "4f48f7c60060cfa2628b65821f6412d48b44db2f7e693c88a5852d2445e4697e"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "347b02a73e513b1ff210f4edb97f3f2b042e9a96e31be53b878272860eb41e32"
+      "sha256": "126a1afef1615e7d77b5f27bd20b9d7db5df26dc2c334851ea5d6ab127a66fa5"
     },
     {
       "path": ".github/workflows/trial-images.yml",
@@ -73,7 +73,7 @@
     },
     {
       "path": "backend/Dockerfile.worker",
-      "sha256": "214f0783cfaeb8ccf2e0fa32bdf4603b7a08e0c9fb3550adb23c1beaf5bbd628"
+      "sha256": "033f009071b13cec28be31772d737b0cfd7e88a461183d6f69020470cf131d7f"
     },
     {
       "path": "backend/eslint.config.js",
@@ -2313,7 +2313,7 @@
     },
     {
       "path": "docs/IMAGE_SECURITY.md",
-      "sha256": "776a2461ffb93b99975136083fda37004b2c7f10c5fcdd149f43d65e01ef23db"
+      "sha256": "1dac5d670b94fc1b8a0e5031d1cbe3a6520d1413764acc4c9796c94b09d0ffae"
     },
     {
       "path": "docs/LICENSE_EXCEPTION.md",
@@ -2361,7 +2361,7 @@
     },
     {
       "path": "frontend/Dockerfile",
-      "sha256": "feca23aebccfb7564d80823a5154ff8c053fd51091413a07752d1d004862da96"
+      "sha256": "7cae435cd8d7d2c110d1766fb4a7a37530b554956ca9d52af9abcc8e81aade01"
     },
     {
       "path": "frontend/Dockerfile.dev",
@@ -3212,16 +3212,36 @@
       "sha256": "f072e03d045ae9fa36aaddd22da236389593b935bdd4270c489520f0a990afd3"
     },
     {
+      "path": "infrastructure/native-hardening/archives/README.md",
+      "sha256": "f865a1013f519806713262f9a1d5f739036735eb0e85c7374de2990c01aa3613"
+    },
+    {
+      "path": "infrastructure/native-hardening/archives/tesseract-db20f322.tar.gz",
+      "sha256": "e43687c9ff4f9ce485fcab7d18f71ddaaeb2051f6af61f2562d776c4cbdd5b1e"
+    },
+    {
+      "path": "infrastructure/native-hardening/archives/tiff-4.7.2.tar.xz",
+      "sha256": "4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88"
+    },
+    {
+      "path": "infrastructure/native-hardening/archives/zlib-df84af25.tar.gz",
+      "sha256": "03a76732cfaa124c58b67600699d935d081604385c03aa282f81a101b7536161"
+    },
+    {
       "path": "infrastructure/native-hardening/build-worker.sh",
-      "sha256": "3476bfff0fa519b8fbfee7395a05347dc07a0c0b9bb4f38df415389ffacd2206"
+      "sha256": "b2c2e7e956b4c895acaaef6ee9f20f6fab29e4e351a2203236338fbd5e4a9b62"
     },
     {
       "path": "infrastructure/native-hardening/build-zlib.sh",
-      "sha256": "1c8caedf2b192db173ae58a893b1c3aaf90d49cee04cc61515b716d15cbbc48f"
+      "sha256": "923cf310895e75a204e8377f540f07bbc59b60eb990715966aecc1e242e7c342"
     },
     {
       "path": "infrastructure/native-hardening/sources.json",
-      "sha256": "b10c1f331a9cd3c10d298ef10eafcd29d592bf0c9f0a3dd7bc65071a1f657b48"
+      "sha256": "de23edfd08fef4ebd40a60a7c493a473a6dc0d95d9d3cb34f33fef59b0f84c6f"
+    },
+    {
+      "path": "infrastructure/native-hardening/stage-source.mjs",
+      "sha256": "3a9e33a555e7a6111016a0811177e13a34ba6f06a263cbeb21c339dea32ef4eb"
     },
     {
       "path": "infrastructure/native-hardening/system-gtest.cmake",
@@ -6905,7 +6925,7 @@
     },
     {
       "path": "scripts/scan-production-images.sh",
-      "sha256": "0861702f6291ebeedf67f464bb28923709a603dc335adec50a45c812e6dcbf70"
+      "sha256": "a74ad60d6a0f64f9800ebdc5502b88019a4399f88d5b97fa47761af4d3fc6ea3"
     },
     {
       "path": "scripts/seed-keycloak-dev.mjs",
@@ -6961,11 +6981,11 @@
     },
     {
       "path": "scripts/trial.ps1",
-      "sha256": "45dbc10cc5db6072aebbe817753f5bbfa77f6b28a250771f4186177c83e72f5d"
+      "sha256": "8b56aa2c039b3668ca4ef44865f88fd55a89d468829eff8da9f9d4b20c99a5a9"
     },
     {
       "path": "scripts/trial.sh",
-      "sha256": "a1d61498662a6c4798bd9c91e04d8ef833a9aff2849afce575c818d2a4a2c6eb"
+      "sha256": "39f1101c6d0cedd333d244d73bc36a54c1a9fe780fc37f45ce5e6ce4354f82a6"
     },
     {
       "path": "scripts/validate-image-scan.mjs",

@@ -2,5 +2,6 @@
 **/generated/*.ts text eol=lf
 **/generated/*.json text eol=lf
 infrastructure/clamav/*.conf text eol=lf
+infrastructure/native-hardening/archives/* -text
 # Preserve upstream legal texts verbatim, including their original whitespace.
 licenses/npm/** -text -whitespace

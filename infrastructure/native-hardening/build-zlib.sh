@@ -1,9 +1,8 @@
 #!/bin/sh
 set -eu
-apk add --no-cache build-base curl ca-certificates
+apk add --no-cache build-base ca-certificates
 mkdir -p /build/zlib /native/usr/share/haven-hardening/licenses
-curl --fail --location --retry 3 --max-time 120 https://codeload.github.com/madler/zlib/tar.gz/df84af25dc1942490e1d1c899a07619152a46148 -o /build/zlib.tar.gz
-echo '03a76732cfaa124c58b67600699d935d081604385c03aa282f81a101b7536161  /build/zlib.tar.gz' | sha256sum -c -
+node /hardening/stage-source.mjs zlib /build/zlib.tar.gz
 tar -xzf /build/zlib.tar.gz -C /build/zlib --strip-components=1
 cd /build/zlib
 ./configure --prefix=/usr --libdir=/lib

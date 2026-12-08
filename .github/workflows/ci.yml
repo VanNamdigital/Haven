@@ -28,6 +28,9 @@ jobs:
       - name: Security scanner failure regression
         run: node scripts/test-security-gate.mjs
 
+      - name: Verify bundled native source checksums
+        run: node infrastructure/native-hardening/stage-source.mjs --verify
+
       - name: Dependency security and local fork regression
         run: npm run audit:security
 
@@ -119,7 +122,9 @@ jobs:
           echo 'ROUTE_TOKEN_SECRET=ci-test-route-secret-at-least-32-chars' >> infrastructure/.env.dev
 
       - name: Start API, worker and real infrastructure
-        run: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev up -d --build --wait --wait-timeout 600 api worker frontend
+        run: |
+          mkdir -p output/dr-reports
+          docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml --env-file infrastructure/.env.dev up -d --build --wait --wait-timeout 600 api worker frontend
         timeout-minutes: 20
 
       - name: Smoke health

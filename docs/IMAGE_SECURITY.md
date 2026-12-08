@@ -15,6 +15,10 @@ Khi bỏ ghim cần chạy lại quét và kiểm tra OCR/PDF/IFC trong containe
 Các bản vá zlib, TIFF và Tesseract cần bản dựng native độc lập từ source đã
 ghim checksum/revision. Cổng đối chiếu từng binary, đường dẫn loader và kết quả
 kiểm tra native; version string hoặc manifest tự khai báo không đủ.
+Ba archive source upstream được lưu nguyên bytes trong
+`infrastructure/native-hardening/archives/` và kiểm tra SHA-256 trước khi giải nén.
+Việc build/đối chiếu native không cần tải lại archive từ bên ngoài; nguồn gốc,
+revision, checksum và CVE vẫn ghi trong `sources.json` cùng bằng chứng runtime.
 
 Có hai quy tắc phạm vi cụ thể, kiểm tra trực tiếp trên image:
 

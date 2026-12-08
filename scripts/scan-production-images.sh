@@ -47,9 +47,14 @@ for image in "$@"; do
     dockerfile="frontend/Dockerfile"
     [[ "$label" == worker ]] && dockerfile="backend/Dockerfile.worker"
     reference="haven-security-$label-native:verification"
-    docker build --target native -f "$dockerfile" -t "$reference" . > "$report_dir/$label-native-build.log" 2>&1 || failed=1
-    node scripts/validate-image-scan.mjs "$report_dir/$label-grype.json" "$report_dir/$label-sbom.cdx.json" \
-      "$image" "$reference" "$label" "$report_dir/$label-verified-backports.json" || failed=1
+    if docker build --target native -f "$dockerfile" -t "$reference" . > "$report_dir/$label-native-build.log" 2>&1; then
+      node scripts/validate-image-scan.mjs "$report_dir/$label-grype.json" "$report_dir/$label-sbom.cdx.json" \
+        "$image" "$reference" "$label" "$report_dir/$label-verified-backports.json" || failed=1
+    else
+      echo "Independent native verification build failed: $label" >&2
+      tail -n 30 "$report_dir/$label-native-build.log" >&2
+      failed=1
+    fi
   fi
   index=$((index + 1))
 done

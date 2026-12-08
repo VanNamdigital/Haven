@@ -18,6 +18,9 @@ compose config --quiet
 case "$action" in up|update|pull) compose pull;; esac
 case "$action" in
   up|update)
+    # Create host bind parents as the invoking user, before Docker can create
+    # output/ as root and prevent browser/acceptance reports on a fresh clone.
+    mkdir -p output/dr-reports
     compose up -d --no-build --wait --wait-timeout 900 api worker frontend
     echo 'Haven is ready. Default URL: http://localhost:5180 (FRONTEND_PORT in infrastructure/.env.trial).'
     echo 'Local login: smoke@example.test / admin (or the DMS_E2E_* values in your trial environment).';;

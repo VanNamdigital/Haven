@@ -1,5 +1,6 @@
 FROM node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS native
-COPY infrastructure/native-hardening/build-zlib.sh infrastructure/native-hardening/write-proof.mjs infrastructure/native-hardening/sources.json /hardening/
+COPY infrastructure/native-hardening/build-zlib.sh infrastructure/native-hardening/write-proof.mjs infrastructure/native-hardening/stage-source.mjs infrastructure/native-hardening/sources.json /hardening/
+COPY infrastructure/native-hardening/archives/zlib-df84af25.tar.gz /hardening/archives/
 RUN sh /hardening/build-zlib.sh
 
 FROM node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS builder
