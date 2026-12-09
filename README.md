@@ -18,10 +18,19 @@ before storing project records. Contributions and reproducible bug reports are w
 Real Haven CE screen recordings from an English demonstration project. Each video
 is 26 seconds, vertical 1080 × 1920, with English narration and captions.
 
-| Stop Chasing “Final” | Your Project. Your Data. |
-| :---: | :---: |
-| [<img src="docs/media/posters/stop-chasing-final.jpg" alt="Haven CE: Stop Chasing Final video preview" width="220">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4) | [<img src="docs/media/posters/your-project-your-data.jpg" alt="Haven CE: Your Project Your Data video preview" width="220">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4) |
-| [Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4) | [Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4) |
+Press **Play** to watch here on GitHub. Enable sound for the English narration.
+
+### Stop Chasing “Final”
+
+https://github.com/user-attachments/assets/a0c5ce24-3bbf-45d5-8ff2-4474fbc8a369
+
+[Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4)
+
+### Your Project. Your Data.
+
+https://github.com/user-attachments/assets/087c7314-6ef3-415c-95bb-cebc0c271b5c
+
+[Download MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4)
 
 Explore [the videos and real system screenshot gallery](docs/media/README.md):
 BIM viewing, published documents, project organizations/teams and publication approval.

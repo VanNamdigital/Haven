@@ -45,7 +45,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e145a92dd5e6f93c3fd8999137503ab4958541390e836d8d0289cec702e8bdee"
+      "sha256": "ae59d8821aae0d3a8b80a73641d3ede9bc46f0c36eb5967318d5dd5d23dfecd4"
     },
     {
       "path": "SECURITY.md",
@@ -2337,7 +2337,7 @@
     },
     {
       "path": "docs/media/README.md",
-      "sha256": "91696c5a42dc47f09b658498487afc8f79ba48b593916880f5178692b6fa9628"
+      "sha256": "3cdd26a39289e10a3fb6e8cb3b95ce2489ffa43dbc1a33735711c5f3045940cb"
     },
     {
       "path": "docs/media/images/bim-viewer.png",
@@ -2357,7 +2357,7 @@
     },
     {
       "path": "docs/media/manifest.json",
-      "sha256": "b1487bdc4cc5327036dbdebd19317f72990f7b414b28ee2f9e3c37354221bae3"
+      "sha256": "7073066a949969bf9630d721ec19a9ebd9f67b11750591d626f83e79d4ccca98"
     },
     {
       "path": "docs/media/posters/stop-chasing-final.jpg",

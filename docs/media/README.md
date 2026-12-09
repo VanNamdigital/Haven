@@ -9,6 +9,7 @@ document properties, approval process and publication states are the real system
 
 Both videos are **26 seconds · 1080 × 1920 · 30 fps · MP4/H.264**, with English
 narration, burned-in English captions, an original music bed and sound effects.
+Press **Play** to watch directly on GitHub; enable sound for the narration.
 
 ### Stop Chasing “Final”
 
@@ -16,7 +17,7 @@ Still asking, “Which file is final?” Bring drawings, BIM models and document
 together with Haven CE, and coordinate project information through
 ISO 19650-aligned review and approval workflows.
 
-[<img src="posters/stop-chasing-final.jpg" alt="Stop Chasing Final — video preview" width="260">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4)
+https://github.com/user-attachments/assets/a0c5ce24-3bbf-45d5-8ff2-4474fbc8a369
 
 [Download video 1 — MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_01_Stop_Chasing_Final.mp4)
 
@@ -25,12 +26,13 @@ ISO 19650-aligned review and approval workflows.
 Connect architects, engineers, contractors and clients in one self-hosted Common
 Data Environment. Keep project information connected and data control with your team.
 
-[<img src="posters/your-project-your-data.jpg" alt="Your Project Your Data — video preview" width="260">](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4)
+https://github.com/user-attachments/assets/087c7314-6ef3-415c-95bb-cebc0c271b5c
 
 [Download video 2 — MP4](https://github.com/VanNamdigital/Haven/releases/download/media-2026-12-08/Haven_CE_02_Your_Project_Your_Data.mp4)
 
-Videos are hosted as [GitHub release downloads](https://github.com/VanNamdigital/Haven/releases/tag/media-2026-12-08)
-so cloning the application source does not also download the video files.
+The inline players use GitHub video attachments. Original MP4 files remain available
+as [GitHub release downloads](https://github.com/VanNamdigital/Haven/releases/tag/media-2026-12-08).
+Cloning the application source does not also download the video files.
 
 ## Real system screenshots
 
